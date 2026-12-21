@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LivePlan AI · KA 商拓全案工作台</title>
+  <link rel="stylesheet" href="./styles.css?v=20261221r" />
+</head>
+<body>
+  <!-- 1. Visitly 风格暖石左侧边栏（默认收起，点击左上角按钮展开） -->
+  <aside id="leftSidebar" class="sidebar collapsed">
+    <div class="sidebar-inner">
+      <div class="ws-header" id="wsHeaderBtn" title="查看租户知识库空间">
+        <div class="ws-brand">
+          <div class="ws-mark">LP</div>
+          <div style="min-width:0;">
+            <div class="ws-title">LivePlan AI</div>
+            <div class="ws-sub">北辰商业集团 · KA</div>
+          </div>
+        </div>
+        <svg class="icon icon-sm" style="color:var(--text-muted);" viewBox="0 0 24 24"><polyline points="7 15 12 20 17 15"/><polyline points="7 9 12 4 17 9"/></svg>
+      </div>
+
+      <!-- ⌘K 快捷检索框 -->
+      <div class="sidebar-search">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="sidebarSearchInput" type="text" placeholder="搜索知识库 / 节点..." />
+        <span class="kbd-hint">⌘K</span>
+      </div>
+
+      <div class="sidebar-scroll">
+        <!-- 分组 1：策划流程 -->
+        <div>
+          <div class="nav-group-label"><span>Workflow · 策划流</span></div>
+          <div id="navStep1" class="nav-item active">
+            <div class="nav-item-left">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              <span class="nav-item-text">参数与预算博弈</span>
+            </div>
+            <span class="nav-count">01</span>
+          </div>
+          <div id="navStep2" class="nav-item">
+            <div class="nav-item-left">
+              <svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              <span class="nav-item-text">RAG 与大纲拍板</span>
+            </div>
+            <span class="nav-count">02</span>
+          </div>
+          <div id="navStep3" class="nav-item">
+            <div class="nav-item-left">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span class="nav-item-text">云文档终版交付</span>
+            </div>
+            <span class="nav-count">03</span>
+          </div>
+        </div>
+
+        <!-- 分组 2：双层知识库与脱敏 -->
+        <div>
+          <div class="nav-group-label"><span>Knowledge · 双层库</span></div>
+          <div id="drawerL2" class="nav-item">
+            <div class="nav-item-left">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span class="nav-item-text">L2 租户私有 SOP</span>
+            </div>
+            <span id="drawerL2Count" class="nav-count">5</span>
+          </div>
+          <div id="drawerL1" class="nav-item">
+            <div class="nav-item-left">
+              <svg class="icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+              <span class="nav-item-text">L1 公共脱敏标杆</span>
+            </div>
+            <span class="nav-count">15</span>
+          </div>
+          <div id="drawerDesensitize" class="nav-item">
+            <div class="nav-item-left">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span class="nav-item-text">三层脱敏入库 ETL</span>
+            </div>
+            <span class="nav-badge-alert" id="etlAlertBadge" style="display:none;">NEW</span>
+          </div>
+        </div>
+
+        <!-- 分组 3：快捷大促场景预设 -->
+        <div>
+          <div class="nav-group-label"><span>Presets · 常用节点</span></div>
+          <div id="drawerPresetWinter" class="nav-item">
+            <div class="nav-item-left">
+              <span class="nav-dot"></span>
+              <span class="nav-item-text">年货节 · 羽绒服</span>
+            </div>
+            <span class="nav-count">20万</span>
+          </div>
+          <div id="drawerPresetD11" class="nav-item">
+            <div class="nav-item-left">
+              <span class="nav-dot"></span>
+              <span class="nav-item-text">双11 · 心动大牌日</span>
+            </div>
+            <span class="nav-count">28万</span>
+          </div>
+          <div id="drawerPresetMay" class="nav-item">
+            <div class="nav-item-left">
+              <span class="nav-dot"></span>
+              <span class="nav-item-text">五一 · 春季焕新</span>
+            </div>
+            <span class="nav-count">12万</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部设置与租户信息 -->
+      <div class="sidebar-footer">
+        <div id="drawerLlmConfig" class="nav-item">
+          <div class="nav-item-left">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="nav-item-text">模型 API 配置</span>
+          </div>
+        </div>
+        <div id="profileTenantBtn" class="profile-card" title="点击查看当前租户隔离知识库">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span class="profile-avatar">KA</span>
+            <div style="min-width:0;">
+              <div style="font-size:12px;font-weight:600;line-height:1.2;">beichen-dl</div>
+              <div style="font-size:10.5px;color:var(--text-muted);">租户隔离已开启</div>
+            </div>
+          </div>
+          <svg class="icon icon-sm" style="color:var(--text-muted);" viewBox="0 0 24 24"><polyline points="7 15 12 20 17 15"/><polyline points="7 9 12 4 17 9"/></svg>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 2. 右侧纯白主工作区 -->
+  <div class="main-workspace">
+    <!-- 顶部极细面包屑条 -->
+    <header class="top-strip">
+      <div class="top-strip-left">
+        <button id="btnToggleSidebar" class="icon-btn bordered" title="展开/收起左侧导航栏">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+        <a href="./index.html" style="color:var(--text-tertiary);text-decoration:none;">项目介绍</a>
+        <span class="breadcrumb-sep">›</span>
+        <span>KA 商拓空间</span>
+        <span class="breadcrumb-sep">›</span>
+        <span id="breadcrumbStep" class="breadcrumb-active">参数与预算博弈</span>
+      </div>
+      <div class="top-strip-right">
+        <div id="llmStatusPill" class="mono-status-pill" title="点击配置大模型 API">
+          <span id="llmStatusDot" class="live-dot"></span>
+          <span id="llmStatusText">DEMO · BEICHEN-DL · 0 HALLUCINATION</span>
+        </div>
+        <button id="btnTopApiKey" class="btn btn-sm" title="填写 DeepSeek / 豆包 / OpenAI API Key">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          配置 API Key
+        </button>
+        <button id="btnOpenDesensitize" class="icon-btn bordered" title="三层脱敏入库 ETL">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 页面标题与精简操作行（零重复控件，焦点唯一） -->
+    <div class="page-header focus-container" style="width:100%;">
+      <div>
+        <h1 id="pageMainTitle" class="page-title">大促全案策划</h1>
+        <div id="pageSubSummary" class="page-subtitle num-tabular">大连北辰奥特莱斯 · 年货节 羽绒服 BigDay · 代码层锁定算账</div>
+      </div>
+      <div class="toolbar-row">
+        <button type="button" id="btnPrimaryFlow" class="btn btn-ink">
+          <span id="btnPrimaryFlowLabel">下一步：大纲拍板</span>
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 主内容滚动舞台 -->
+    <main class="stage-scroll" id="wizardScroll">
+      <!-- STEP 1：Stripe / Ramp 风格聚焦双栏工作台（左统一滑杆表单 + 右实时测算账单） -->
+      <section id="paneStep1" class="view-fade focus-container">
+        <div class="step1-split">
+          <!-- 左栏：极简配置主面板 -->
+          <div class="clean-panel">
+            <!-- 区块 1：KA 商户与节点 -->
+            <div class="panel-section">
+              <div class="section-kicker"><span>01 · 商户与大促节点</span></div>
+              <div class="field-row-3" style="margin-bottom:0;">
+                <div>
+                  <label class="field-label">KA 商户主体 / POI</label>
+                  <input id="inputMallName" class="field-input" value="大连北辰奥特莱斯" placeholder="输入商户名称" />
+                </div>
+                <div>
+                  <label class="field-label">归属战区 / 城市</label>
+                  <select id="selectRegion" class="field-select">
+                    <option value="东北-大连" selected>东北 · 大连（二线）</option>
+                    <option value="东北-沈阳">东北 · 沈阳（新一线）</option>
+                    <option value="东北-长春">东北 · 长春（二线）</option>
+                    <option value="东北-哈尔滨">东北 · 哈尔滨（二线）</option>
+                    <option value="华东-杭州">华东 · 杭州（新一线）</option>
+                    <option value="西北-西安">西北 · 西安（新一线）</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">大促 S 级节点</label>
+                  <select id="selectNode" class="field-select">
+                    <option value="年前羽绒服大促" selected>年货节 · 羽绒服 BigDay</option>
+                    <option value="双11巅峰场">双11 · 心动大牌日</option>
+                    <option value="周年庆大促">S 级周年庆爆破场</option>
+                    <option value="国庆换季清仓">国庆换季清仓</option>
+                    <option value="五一春季焕新">五一春季焕新</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- 区块 2：统一高精度双滑杆（同套 Stripe/Ramp 视觉语言） -->
+            <div class="panel-section">
+              <div class="section-kicker">
+                <span>02 · 预算池与贴补配比</span>
+                <span class="mono" style="color:var(--sage-text);">推荐配比 55%–65%</span>
+              </div>
+
+              <!-- 滑杆 1：全案预算池 -->
+              <div class="slider-field">
+                <div class="slider-field-head">
+                  <div>
+                    <span class="slider-field-label">全案预算池</span>
+                    <span class="slider-field-hint">投流 + 券面贴补总和</span>
+                  </div>
+                  <div class="slider-value-readout num-tabular">
+                    <span id="budgetDisplay">20 万</span>
+                  </div>
+                </div>
+                <div class="precision-slider-wrap">
+                  <input id="rangeBudget" class="precision-range" type="range" min="5" max="60" step="1" value="20" style="--pct:27.3%;" />
+                </div>
+                <div class="slider-ticks">
+                  <button type="button" class="slider-tick-btn" data-snap-budget="5">5万 常规场</button>
+                  <button type="button" class="slider-tick-btn opt" data-snap-budget="20">20万 S级主力</button>
+                  <button type="button" class="slider-tick-btn" data-snap-budget="35">35万 大场</button>
+                  <button type="button" class="slider-tick-btn" data-snap-budget="60">60万 超头场</button>
+                </div>
+              </div>
+
+              <!-- 滑杆 2：券面贴补占比（与滑杆 1 完全同款，内嵌 55%-65% 推荐色带） -->
+              <div class="slider-field">
+                <div class="slider-field-head">
+                  <div>
+                    <span class="slider-field-label">券面贴补占比</span>
+                    <span class="slider-field-hint">剩余自动分配至本地推/千川</span>
+                  </div>
+                  <div class="slider-value-readout num-tabular">
+                    <span id="subsidyLegend">60% · 12.0万</span>
+                    <span id="adLegend" class="slider-sub-readout">/ 投流 40% · 8.0万</span>
+                  </div>
+                </div>
+                <div class="precision-slider-wrap">
+                  <div class="track-golden-band" title="55%–65% 黄金配比区间"></div>
+                  <input id="rangeSubsidy" class="precision-range" type="range" min="30" max="80" step="5" value="60" style="--pct:60%;" />
+                </div>
+                <div class="slider-ticks">
+                  <button type="button" class="slider-tick-btn" data-snap-ratio="30">30% 强买量</button>
+                  <button type="button" class="slider-tick-btn" data-snap-ratio="45">45%</button>
+                  <button type="button" class="slider-tick-btn opt" data-snap-ratio="60">60% 黄金区</button>
+                  <button type="button" class="slider-tick-btn" data-snap-ratio="70">70%</button>
+                  <button type="button" class="slider-tick-btn" data-snap-ratio="80">80% 强贴补</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 区块 3：策略约束与补充检索词 -->
+            <div class="panel-section">
+              <div class="section-kicker">
+                <span>03 · 合规风控与补充检索词</span>
+                <button id="btnTestBreaker" type="button" style="border:none;background:none;color:var(--rose-text);font-size:11px;font-weight:600;cursor:pointer;">测试 60% 语义熔断</button>
+              </div>
+              <div id="constraintChips" class="soft-chip-group" style="margin-bottom:14px;">
+                <span class="soft-chip active" data-val="防范高奢破价（如Coach不参券）"><span class="soft-chip-check">✓</span>高奢控价隔离</span>
+                <span class="soft-chip active" data-val="防店员线下核销套补"><span class="soft-chip-check">✓</span>核销内控防套补</span>
+                <span class="soft-chip active" data-val="强推职人矩阵拉自然流"><span class="soft-chip-check">✓</span>职人矩阵冷启</span>
+                <span class="soft-chip active" data-val="绑定官方大促IP资源"><span class="soft-chip-check">✓</span>挂靠平台 S 级 IP</span>
+              </div>
+              <input id="inputCustomNote" class="field-input" placeholder="可选：补充 Query 检索词（如：严控千川 ROI 熔断；输入“火锅店开业”触发 60% 熔断）" />
+            </div>
+          </div>
+
+          <!-- 右栏：Stripe 账单式实时测算汇总卡 -->
+          <aside class="receipt-card num-tabular">
+            <div>
+              <div class="receipt-hero-label">ESTIMATED BASE GMV · 基准目标</div>
+              <div id="liveHeroGmv" class="receipt-hero-val">606 万</div>
+              <div id="vbcRangeText" class="receipt-hero-sub">保底 497 万 — 冲刺 739 万</div>
+            </div>
+
+            <div id="liveSweetSpot" class="receipt-status-line optimal">
+              <span>● 处于 55%–65% 黄金配比区间，补贴与冷启最佳共振</span>
+            </div>
+
+            <div class="receipt-rows">
+              <div class="receipt-row">
+                <span class="receipt-row-k">商业化投流 ROI</span>
+                <span id="liveAdRoi" class="receipt-row-v">1:16.2</span>
+              </div>
+              <div class="receipt-row">
+                <span class="receipt-row-k">大盘综合 ROI</span>
+                <span id="liveOverallRoi" class="receipt-row-v">1:30.3</span>
+              </div>
+              <div class="receipt-row">
+                <span class="receipt-row-k">场均 GPM / UV 价值</span>
+                <span id="liveGpmLine" class="receipt-row-v">¥4250 · ¥4.25</span>
+              </div>
+              <div class="receipt-row">
+                <span class="receipt-row-k">预估净核销 GMV</span>
+                <span id="liveRedeemedGmv" class="receipt-row-v">455 万 (75%)</span>
+              </div>
+              <div class="receipt-row" style="cursor:pointer;" id="btnOpenKbFromCard" title="点击查看双层知识库">
+                <span class="receipt-row-k">双层 RAG 锚定</span>
+                <span id="liveRagCount" class="receipt-row-v" style="text-decoration:underline;text-underline-offset:3px;">L1×3 · L2×5</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="receipt-hero-label" style="margin-bottom:8px;">CHANNEL SPLIT · 四维流量预估</div>
+              <div id="liveChannelBars" class="receipt-channels"></div>
+            </div>
+
+            <button type="button" id="btnGoStep2" class="btn btn-ink" style="width:100%;height:38px;">
+              下一步：双层 RAG 与大纲拍板 ›
+            </button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- STEP 2：Visitly 行内矩阵 + 上下文浮层卡 -->
+      <section id="paneStep2" class="view-fade focus-container" style="display:none;"></section>
+
+      <!-- STEP 3：极简云文档纸面 -->
+      <section id="paneStep3" class="view-fade focus-container" style="display:none;"></section>
+    </main>
+  </div>
+
+  <!-- 三阶段生成进度浮层 -->
+  <div id="genOverlay" class="gen-overlay">
+    <div class="gen-card">
+      <div class="gen-title">
+        <span class="gen-spinner"></span>
+        <span>正在锁定数据并排版终版全案</span>
+      </div>
+      <div class="gen-step-list">
+        <div id="genStage1" class="gen-step active"><span class="gen-dot"></span><span>锚定 L1 公共标杆与 L2 租户私有 SOP 切片...</span></div>
+        <div id="genStage2" class="gen-step"><span class="gen-dot"></span><span>确定性代码引擎锁定 GMV / ROI / 联合分摊发券表...</span></div>
+        <div id="genStage3" class="gen-step"><span class="gen-dot"></span><span>按 5 维大纲拍板结果生成云文档与引用溯源...</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右侧抽屉 1：RAG Chunk 溯源核验 -->
+  <div id="drawerCitationBackdrop" class="right-drawer-backdrop">
+    <div class="right-drawer">
+      <div class="right-drawer-head">
+        <span>RAG Chunk 溯源核验</span>
+        <button id="closeDrawerCitation" class="btn btn-sm btn-ghost">关闭</button>
+      </div>
+      <div class="right-drawer-body" id="citationDrawerBody"></div>
+    </div>
+  </div>
+
+  <!-- 右侧抽屉 2：三层自动化脱敏入库 ETL -->
+  <div id="drawerDesensitizeBackdrop" class="right-drawer-backdrop">
+    <div class="right-drawer" style="width:500px;">
+      <div class="right-drawer-head">
+        <span>三层自动化脱敏 ETL 与切片入库</span>
+        <button id="closeDrawerDesensitize" class="btn btn-sm btn-ghost">关闭</button>
+      </div>
+      <div class="right-drawer-body">
+        <p style="font-size:12px;color:var(--text-tertiary);margin-bottom:12px;">
+          原始复盘草稿进入向量库前的三层自动化清洗：<strong>L1 Regex 掩码 → L2 NER 泛化替换 → L3 数值等比缩放（×0.9 保真 ROI）</strong>，实时写入租户私有库（<code>beichen-dl</code>）。
+        </p>
+        <div style="margin-bottom:12px;">
+          <div class="field-label">
+            <span>原始含敏复盘草稿</span>
+            <button id="btnFillRawSample" type="button" class="btn btn-sm">重置样本</button>
+          </div>
+          <textarea id="rawDesensitizeInput" class="field-textarea" rows="6"></textarea>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <button id="btnRunDesensitize" class="btn btn-ink btn-sm">第一步：执行三层脱敏</button>
+          <button id="btnCommitChunk" class="btn btn-sm" disabled>第二步：写入 L2 并重检</button>
+        </div>
+        <div id="desensitizeResultArea" style="display:none;">
+          <div class="pipeline-steps" id="pipelineStepsBox"></div>
+          <div class="field-label" style="margin-top:10px;">脱敏后入库 Chunk 预览</div>
+          <div id="desensitizedChunkPreview" class="chunk-preview-box"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗：双层全量知识库总览 -->
+  <div id="modalCases" class="modal-backdrop">
+    <div class="modal" style="width:820px;">
+      <div class="modal-header">
+        <span>双层 RAG 全量知识库总览（L2 租户私有 SOP + L1 公共标杆）</span>
+        <button class="btn btn-sm" id="closeModalCases">关闭</button>
+      </div>
+      <div class="modal-body" id="allCasesBody"></div>
+    </div>
+  </div>
+
+  <!-- 弹窗：大模型 API 配置 -->
+  <div id="modalLlm" class="modal-backdrop">
+    <div class="modal" style="width:480px;">
+      <div class="modal-header">
+        <span>自定义大模型 API 配置（可选）</span>
+        <button class="btn btn-sm" id="closeModalLlm">关闭</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--text-tertiary);margin-bottom:12px;">
+          留空 API Key 时默认使用<strong>免 Key 演示模式</strong>。填入 DeepSeek / 火山豆包 / OpenAI 兼容 Key 后将实时润色终版提案，GMV / ROI 仍由代码层锁定。
+        </p>
+        <div style="margin-bottom:12px;">
+          <label class="field-label">快捷预设</label>
+          <div class="chip-group">
+            <span class="chip" data-preset="deepseek">DeepSeek</span>
+            <span class="chip" data-preset="doubao">火山引擎豆包</span>
+            <span class="chip" data-preset="openai">OpenAI</span>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="field-label">Base URL</label>
+          <input id="llmBaseUrl" class="field-input" placeholder="https://api.deepseek.com/v1" />
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="field-label">Model / 火山方舟接入点 ID (Endpoint ID)</label>
+          <input id="llmModel" class="field-input" placeholder="deepseek-chat 或 ep-2025xxxx-xxxxx" />
+        </div>
+        <div>
+          <label class="field-label">API Key（仅存当前标签页 sessionStorage，关闭即清空）</label>
+          <input id="llmApiKey" type="password" class="field-input" placeholder="sk-... 或火山方舟 API Key" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnClearLlm" class="btn btn-sm">切回演示模式</button>
+        <button id="btnSaveLlm" class="btn btn-ink btn-sm">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="./app.js?v=20261221r"></script>
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LivePlan AI · 抖音生活服务 KA 商拓全案工作台</title>
+  <style>
+    :root {
+      --bg-warm: #f8f7f4;
+      --bg-white: #ffffff;
+      --border-hair: #ecebe7;
+      --border-def: #e2e1dc;
+      --ink: #18181b;
+      --text-sec: #3f3f46;
+      --text-tri: #71717a;
+      --text-mut: #9a9892;
+      --sage-bg: #eef7f1;
+      --sage-border: #cde6d6;
+      --sage-text: #1c6e40;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "SF Pro Text", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-white);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .mono { font-family: var(--font-mono); }
+
+    /* 顶栏 */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-hair);
+    }
+    .nav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      height: 56px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 13px;
+      color: var(--text-tri);
+    }
+    .nav-links a:hover { color: var(--ink); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border-def);
+      background: var(--bg-white);
+      color: var(--ink);
+      transition: all 0.14s;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--bg-warm); border-color: #c8c6bf; }
+    .btn-ink {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+    .btn-ink:hover { background: #27272a; border-color: #27272a; color: #fff; }
+    .btn-lg { height: 42px; padding: 0 22px; font-size: 14px; }
+
+    /* Hero */
+    .hero {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 64px 24px 48px;
+      text-align: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      background: var(--bg-warm);
+      border: 1px solid var(--border-def);
+      font-size: 11.5px;
+      color: var(--text-sec);
+      margin-bottom: 18px;
+    }
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--sage-text);
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .hero-sub {
+      max-width: 660px;
+      margin: 0 auto 28px;
+      font-size: 15.5px;
+      color: var(--text-tri);
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 44px;
+    }
+    .hero-shot-wrap {
+      border: 1px solid var(--border-def);
+      border-radius: 14px;
+      background: var(--bg-warm);
+      padding: 10px;
+      box-shadow: 0 20px 50px rgba(24, 24, 27, 0.08);
+    }
+    .hero-shot-wrap img {
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+      border: 1px solid var(--border-hair);
+    }
+
+    /* Section */
+    .section {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 56px 24px;
+      border-top: 1px solid var(--border-hair);
+    }
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-mut);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+    .section-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+    }
+    .section-desc {
+      font-size: 14px;
+      color: var(--text-tri);
+      max-width: 640px;
+      margin-bottom: 28px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .card {
+      background: var(--bg-warm);
+      border: 1px solid var(--border-hair);
+      border-radius: 10px;
+      padding: 20px 22px;
+    }
+    .card-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-mut);
+      margin-bottom: 8px;
+    }
+    .card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .card p {
+      font-size: 13px;
+      color: var(--text-tri);
+    }
+
+    /* 表格 */
+    .table-wrap {
+      border: 1px solid var(--border-def);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-hair);
+    }
+    th {
+      background: var(--bg-warm);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-tri);
+      text-transform: uppercase;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .callout {
+      background: var(--sage-bg);
+      border: 1px solid var(--sage-border);
+      color: #164e2f;
+      border-radius: 10px;
+      padding: 16px 20px;
+      font-size: 13px;
+      margin-top: 24px;
+    }
+
+    .footer {
+      border-top: 1px solid var(--border-hair);
+      background: var(--bg-warm);
+      padding: 28px 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-tri);
+    }
+
+    @media (max-width: 820px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="brand-mark">LP</span>
+        <span>LivePlan AI</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#modules">核心模块</a>
+        <a href="#workflow">三步工作流</a>
+        <a href="#modes">演示 vs API 模式</a>
+        <a href="https://github.com/shangjing123/liveplan-ai" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <a href="./app.html" class="btn btn-ink">进入在线工作台 ›</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        <span class="mono">DETERMINISTIC ENGINE · DUAL-LAYER RAG · ZERO BUILD</span>
+      </div>
+      <h1>代码算账，AI 写策略。<br/>KA 商拓直播全案 AI 工作台</h1>
+      <p class="hero-sub">
+        面向抖音生活服务 KA 综合商业运营的轻量化全案策划 MVP。集成确定性双支柱 GMV/ROI 测算引擎、L1/L2 双层租户隔离 RAG 检索（含 60% 语义阈值熔断）与三层自动化脱敏 ETL 流水线，内置免 Key 演示与自定义大模型 API 润色双模式。
+      </p>
+      <div class="hero-actions">
+        <a href="./app.html" class="btn btn-ink btn-lg">打开在线交互工作台 →</a>
+        <a href="https://github.com/shangjing123/liveplan-ai" target="_blank" rel="noopener" class="btn btn-lg">查看 GitHub 源码</a>
+      </div>
+      <div class="hero-shot-wrap">
+        <img src="./docs/assets/liveplan-workbench.png" alt="LivePlan AI 在线工作台主界面：预算滑轨与实时测算账单" />
+      </div>
+    </section>
+
+    <section id="modules" class="section">
+      <div class="section-kicker">Core Architecture</div>
+      <h2 class="section-title">五大核心引擎模块</h2>
+      <p class="section-desc">所有财务数字均由前端确定性代码引擎锁定核算，彻底杜绝大模型在 ToB 提案中胡编 GMV、预算加总失真等幻觉问题。</p>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-num">01 · CALCULATOR</div>
+          <h3>双支柱确定性算账引擎</h3>
+          <p>锚定 L1 标杆真实投产比，拆分「商业化付费投流 GMV + 货盘贴补/职人生态 GMV」，显式建模商场 25% + 专柜 75% 联合分摊与净核销发券上限。</p>
+        </div>
+        <div class="card">
+          <div class="card-num">02 · DUAL-LAYER RAG</div>
+          <h3>双层知识库与 60% 熔断</h3>
+          <p>严格隔离 L1 公共脱敏标杆库（15 份）与 L2 租户私有 SOP（tenant_id 强制过滤）；遇到库外冷门意图低于 60% 阈值时自动熔断防幻觉拼凑。</p>
+        </div>
+        <div class="card">
+          <div class="card-num">03 · 3-LAYER ETL</div>
+          <h3>三层自动化脱敏入库</h3>
+          <p>L1 Regex 隐私掩码 → L2 泛化 NER 实体替换 → L3 数值等比缩放（×0.9 保真 ROI 抹去绝对流水），清洗后实时写入 L2 并参与召回溯源。</p>
+        </div>
+        <div class="card">
+          <div class="card-num">04 · OUTLINE POPOVER</div>
+          <h3>5 维大纲行内弹出拍板</h3>
+          <p>流量起号、货盘梯度、高奢控价隔离、防导购套补稽核与履约 SOP 五大维度点击即弹出浮层微调，实时联动 KPI 重算。</p>
+        </div>
+        <div class="card">
+          <div class="card-num">05 · DUAL-MODE AI</div>
+          <h3>预留 API Key 安全配置</h3>
+          <p>默认免 Key 零延迟体验；点击工作台右上角「配置 API Key」即可接入 DeepSeek / 火山豆包 / OpenAI 实时润色，Key 仅存当前标签页 sessionStorage。</p>
+        </div>
+        <div class="card">
+          <div class="card-num">06 · EXPORTER</div>
+          <h3>多格式一键提案交付</h3>
+          <p>终版云文档支持一键复制飞书兼容 Markdown、一键导出 Word (.doc) 与高精度打印版 PDF，并保留全部 RAG Chunk 溯源核验。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" class="section">
+      <div class="section-kicker">Three-Step Flow</div>
+      <h2 class="section-title">三步完成一份可落地的 KA 全案</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-num">STEP 01</div>
+          <h3>商业参数与预算博弈</h3>
+          <p>选定商户、战区与大促节点，拖动「全案预算池」与「券面贴补占比」双滑杆，右侧实时账单毫秒级刷新 GMV、ROI、GPM 与四维渠道拆解。</p>
+        </div>
+        <div class="card">
+          <div class="card-num">STEP 02</div>
+          <h3>双层 RAG 与大纲拍板</h3>
+          <p>核验 L2 租户私有 SOP 与 L1 标杆的 Hybrid + Rerank 分项打分，通过行内弹出浮层拍板 5 维策略方向。</p>
+        </div>
+        <div class="card">
+          <div class="card-num">STEP 03</div>
+          <h3>云文档终版与溯源交付</h3>
+          <p>自动生成含一页纸摘要、预算表、联合分摊发券表、风控 SOP 与复盘 KPI 的终版文档，点击切片编号即可侧滑核验原文。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="modes" class="section">
+      <div class="section-kicker">Demo vs. Real LLM</div>
+      <h2 class="section-title">免 Key 演示模式 vs. 真实大模型模式</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>能力维度</th>
+              <th>在线免 Key 演示模式（默认）</th>
+              <th>自定义大模型 API 模式（右上角配置）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>GMV / ROI / GPM / 发券量测算</td>
+              <td>确定性代码引擎实时锁定核算</td>
+              <td>确定性代码引擎实时锁定核算（严禁模型篡改数字）</td>
+            </tr>
+            <tr>
+              <td>双层 RAG 召回与 60% 阈值熔断</td>
+              <td>浏览器本地 Hybrid + Rerank 模拟</td>
+              <td>浏览器本地 Hybrid + Rerank 模拟</td>
+            </tr>
+            <tr>
+              <td>终版提案总纲与博弈分析文案</td>
+              <td>内置高仿真黑话策略引擎即时生成</td>
+              <td>直连 DeepSeek / 火山方舟豆包 / OpenAI 实时润色</td>
+            </tr>
+            <tr>
+              <td>API Key 隐私与存储边界</td>
+              <td>无需填写 Key</td>
+              <td>仅存当前标签页 <code>sessionStorage</code>，关闭即清空</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <strong>合规与数据脱敏声明：</strong> 本项目内置租户「北辰商业集团 · 大连北辰奥特莱斯（<code>beichen-dl</code>）」及全部 L1/L2 案例数据均为 100% 虚拟脱敏演示数据，不包含任何真实商业机密或个人隐私信息。
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    LivePlan AI · 纯原生 ES Modules 零构建部署 · <a href="./app.html" style="text-decoration:underline;">进入在线工作台</a> · <a href="https://github.com/shangjing123/liveplan-ai" target="_blank" rel="noopener" style="text-decoration:underline;">GitHub 仓库</a>
+  </footer>
+</body>
+</html>
