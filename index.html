@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LivePlan AI · 直播全案提案与千川实时投流工作台</title>
-  <meta name="description" content="在 LivePlan AI 里测算直播预算、检索案例并导出提案。开播后，用本地千川调控台跟踪消耗、成交和 ROI，审核 AI 投放建议。">
+  <meta name="description" content="用 LivePlan AI 测算直播预算并导出提案。免登录体验动态投流看板，跟着中文实录排查低效素材、模拟审批和下播复盘，也可在本地接入千川。">
   <meta property="og:title" content="LivePlan AI · 直播全案提案与千川实时投流工作台">
-  <meta property="og:description" content="在线试算贴补和投流预算，预览千川调控台，或在本地接入实时投放数据。">
+  <meta property="og:description" content="在线做直播提案，用一场模拟直播练习看趋势、查任务和审批建议。在本地可接入千川实时数据。">
   <meta property="og:image" content="https://shangjing123.github.io/liveplan-ai/docs/assets/liveplan-overview.png">
   <link rel="icon" href="./lp.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./workspace.css">
@@ -71,8 +71,10 @@
     .feature li strong { display: block; font-weight: 620; color: var(--ink) }
     .textlink { display: inline-block; color: var(--green); font-weight: 600; text-decoration: underline; text-underline-offset: 5px }
     .feature .textlink { margin-top: 24px }
+    .trial { display: flex; flex-wrap: wrap; gap: 0 20px; }
     .shot { display: block; padding: 9px; background: #f5f5f1; border: 1px solid var(--line); border-radius: 12px; cursor: zoom-in }
     .shot:hover { border-color: var(--border-strong) }
+    #live .shot { cursor: pointer }
     .shot img { display: block; width: 100%; height: auto; border-radius: 5px; border: 1px solid var(--line) }
     figcaption { margin-top: 10px; text-align: center; font-size: 13px; color: var(--muted) }
     .setup { padding: 64px 0; background: #f4f6f2; border-block: 1px solid var(--line) }
@@ -162,7 +164,7 @@
           <p class="lead">在 LivePlan AI 里分配预算，生成直播方案。开播后，切到千川调控台跟踪消耗与成交，审核 AI 建议。</p>
           <div class="row actions">
             <a class="button primary" href="./app.html#plan">打开提案工作台</a>
-            <a class="button" href="./app.html#live">查看投流面板</a>
+            <a class="button" href="./app.html#demo">体验模拟投流</a>
           </div>
         </div>
         <div class="console" role="group" aria-label="工作台交互示例">
@@ -241,19 +243,22 @@
       <section class="feature" id="live">
         <div class="copy">
           <div class="phase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>直播实时投流</div>
-          <h2>开播后，该不该追投？</h2>
+          <h2>哪条素材拖低了回报？</h2>
           <ul>
-            <li><strong>先看数据是否够新</strong>核对采集时间与来源，在 16 项指标中查看消耗、净成交 ROI 和追投占比。</li>
-            <li><strong>再看是哪条任务</strong>展开追投和一键起量任务，检查预算、素材表现和分时趋势。</li>
-            <li><strong>按投放 SOP 审核</strong>结合 AI 建议核对目标与金额，在「调控学习」中回看决策与操作记录。</li>
+            <li><strong>看全场，也看最近五分钟</strong>羽绒服专场开局时，全场 ROI 为 6.93，最近五分钟只有 4.04。切换到每分钟趋势，看看变化从哪一刻开始。</li>
+            <li><strong>对比两条素材</strong>在「任务健康度」里核对试穿实测和街拍短片的消耗、成交与预算进度。</li>
+            <li><strong>模拟一次暂停审批</strong>按照投放 SOP 核对示例建议，在「调控学习」里查记录，最后点击「模拟下播」查看复盘。</li>
           </ul>
-          <a class="textlink" href="./app.html#live">查看千川调控台</a>
+          <div class="trial">
+            <a class="textlink" href="./app.html#demo">进入模拟看板</a>
+            <a class="textlink" href="./app.html#demo-video">看操作视频 · 02:09</a>
+          </div>
         </div>
         <figure>
-          <a class="shot" href="./docs/assets/liveplan-monitor.png" target="_blank" rel="noopener" aria-label="放大投流面板示例图">
-            <img loading="lazy" src="./docs/assets/liveplan-monitor.png" alt="千川调控台的实时指标、AI 盯盘与任务健康度，图中均为示例数据" width="1366" height="880">
+          <a class="shot" href="./app.html#demo" aria-label="体验羽绒服专场投流模拟看板">
+            <img loading="lazy" src="./docs/assets/liveplan-monitor.png" alt="羽绒服专场模拟数据和投流看板，包含实时指标、任务健康度和演示视频入口" width="1366" height="880">
           </a>
-          <figcaption>图中数据为模拟值。实时采集与动作审批需要本地服务。</figcaption>
+          <figcaption>模拟数据每 3 秒刷新。无需登录千川，演练不会扣费。</figcaption>
         </figure>
       </section>
     </div>

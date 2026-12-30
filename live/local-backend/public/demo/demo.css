@@ -1,0 +1,82 @@
+.workspace-strip { flex-wrap: wrap; justify-content: flex-start; gap: 9px; }
+.top-actions { margin-left: auto; }
+.demo-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.demo-tools span, .demo-tools button, .demo-tools a {
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  font: 500 12px/1.5 var(--font-sans); border-radius: var(--radius-sm);
+  min-height: 28px; padding: 4px 9px;
+}
+.demo-tools a { color: var(--text-secondary); text-underline-offset: 3px; }
+.demo-tools span { background: var(--sage-bg); color: var(--sage-text); font-weight: 600; }
+.demo-tools span::before { content: ""; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
+.demo-tools svg { width: 13px; height: 13px; fill: currentColor; }
+#demoEnd, .demo-player footer button { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+#demoEnd:hover, .demo-player footer button:hover { background: var(--ink-hover); }
+#triggerAiNow { color: var(--green); background: var(--sage-bg); border-color: var(--sage-border); }
+#trendChart { min-height: 444px; }
+#dailyReviewSection { scroll-margin-top: 110px; }
+.demo-ended :is(.task-btn, .task-create-toolbar, #triggerAiNow, #manualActionForm) { display: none; }
+.demo-note:not(:empty) {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); padding: 12px 18px;
+  background: var(--ink); color: var(--surface); border-radius: var(--radius-md);
+  box-shadow: var(--shadow); z-index: 800; width: max-content; max-width: 90vw;
+}
+.demo-player {
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 14px; box-shadow: var(--shadow); width: min(1340px, 95vw);
+  max-height: 94dvh; padding: 0; overscroll-behavior: contain;
+}
+.demo-player::backdrop { background: rgb(16 23 18 / 60%); }
+body:has(.demo-player[open]) { overflow: hidden; }
+.demo-player header, .demo-player footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 20px;
+}
+.demo-player h2 { font-size: 17px; }
+.demo-player header button { width: 32px; padding: 0; font-size: 19px; }
+.demo-player footer p { color: var(--text-secondary); }
+.demo-player footer button { flex-shrink: 0; }
+.demo-screen {
+  display: grid; grid-template-columns: minmax(0,1fr) 254px;
+  background: var(--surface-soft); border-block: 1px solid var(--line);
+}
+.demo-player video { width: 100%; height: 100%; max-height: 72dvh; aspect-ratio: 16/9; background: #14241c; }
+.demo-player nav { display: grid; grid-template-rows: repeat(8, 1fr); padding: 8px; }
+.demo-player nav button {
+  background: transparent; display: flex; align-items: center; text-align: left;
+  gap: 12px; font-weight: 600; padding: 7px 10px; border-color: transparent;
+}
+.demo-player nav button:hover { background: var(--bg-hover); }
+.demo-player nav button[aria-current=true] { background: var(--sage-bg); color: var(--green); border-color: var(--sage-border); }
+.demo-player time { font: 12px var(--font-mono); }
+.demo-player small { display: block; font-size: 12px; font-weight: 400; color: var(--text-secondary); }
+@media (max-width: 1240px) {
+  #engineeringMonitorPanel, #syncStatus { display: none; }
+}
+@media (max-width: 1060px), (max-height: 640px) {
+  .demo-screen { grid-template-columns: minmax(0,1fr); }
+  .demo-player nav { grid-template-columns: repeat(4,1fr); grid-template-rows: auto; gap: 2px; }
+  .demo-player nav button { font-size: 12px; padding: 6px; justify-content: center; gap: 6px; }
+  .demo-player small { display: none; }
+}
+@media (max-width: 940px) {
+  .workspace-strip { gap: 6px; }
+  .demo-tools { order: 2; width: 100%; }
+  .workspace-strip .lp-nav { width: auto; }
+  .workspace-strip .lp-wordmark { display: none; }
+  .top-actions { width: auto; }
+}
+@media (max-width: 620px) {
+  .demo-player nav { grid-template-columns: repeat(2, 1fr); }
+  .demo-player header, .demo-player footer { padding: 12px; }
+  .demo-player h2 { font-size: 15px; }
+  .demo-player footer { flex-wrap: wrap; }
+  .demo-player footer button { width: 100%; }
+  .demo-tools { gap: 5px; }
+  .demo-tools span, .demo-tools button, .demo-tools a { padding-inline: 6px; }
+}
+@media (max-width: 460px) {
+  #refreshBtn, .demo-tools svg { display: none; }
+  .workspace-strip .lp-tabs a { padding-inline: 6px; }
+  .demo-tools { font-size: 11px; gap: 4px; }
+  .demo-tools > :is(button,span,a) { font-size: 11px; padding-inline: 5px; }
+}

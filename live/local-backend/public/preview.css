@@ -2016,3 +2016,11 @@ input:not([type="checkbox"]):focus, select:focus, textarea:focus {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+@media (max-width: 875px) {
+  .workspace-strip { flex-wrap: wrap; }
+  .workspace-strip .lp-nav:has(.lp-demo) .lp-wordmark { display: none; }
+}
+@media (max-width: 375px) {
+  .workspace-strip .lp-nav:has(.lp-demo) { gap: 5px; }
+  .workspace-strip .lp-nav:has(.lp-demo) svg { display: none; }
+}

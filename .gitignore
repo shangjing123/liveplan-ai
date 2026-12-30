@@ -7,3 +7,5 @@ config.local.js
 output/playwright/
 .playwright-cli/
 output/LivePlan-AI.zip
+output/LivePlan-Demo/
+output/LivePlan-Demo.zip

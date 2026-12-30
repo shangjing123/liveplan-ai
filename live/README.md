@@ -2,6 +2,8 @@
 
 本模块包含千川数据采集、决策建议、动作审批和执行。
 
+想先熟悉操作，可以直接打开[投流模拟演示](https://shangjing123.github.io/liveplan-ai/app.html#demo)或[带章节的中文操作实录](https://shangjing123.github.io/liveplan-ai/app.html#demo-video)。本地工作台顶栏也有「模拟演示」。演示会使用预设数据和规则，不会连接千川或调用真实模型。下面的配置用于接入真实账户。
+
 > 本项目是面向巨量千川直播投放的本地辅助调控台。AI 负责分析与建议；实际投放前请核对账户、执行方式和 dryRun 状态。
 
 ## 项目背景

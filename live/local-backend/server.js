@@ -2,6 +2,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { URL } = require("url");
+const { sendDemoVideo } = require("./lib/demo-video");
 
 const PORT = Number(process.env.PORT || 8788);
 const DATA_DIR = path.join(__dirname, "data");
@@ -5612,7 +5613,7 @@ function send(res, status, data) {
 
 function sendFile(res, filePath) {
   const ext = path.extname(filePath);
-  const types = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml" };
+  const types = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
   fs.readFile(filePath, (error, content) => {
     if (error) return send(res, 404, { ok: false, error: "file not found" });
     res.writeHead(200, { "content-type": types[ext] || "text/plain; charset=utf-8", "cache-control": "no-cache, no-store, must-revalidate", "pragma": "no-cache", "expires": "0" });
@@ -5636,6 +5637,9 @@ async function route(req, res) {
 
   if (req.method === "GET" || req.method === "HEAD") {
     const file = url.pathname === "/" ? "/index.html" : url.pathname;
+    if (file === "/assets/demo/walkthrough.mp4") {
+      return sendDemoVideo(req, res, path.join(PUBLIC_DIR, "demo/walkthrough.mp4"));
+    }
     if (WORKSPACE_FILES.has(file)) return sendFile(res, path.join(WORKSPACE_DIR, file));
     // The local workbench and the Chrome extension both use this live route.
     // The root preview.html file is only for static hosting.

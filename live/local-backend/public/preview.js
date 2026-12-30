@@ -1,18 +1,46 @@
-const savedTheme = localStorage.getItem("theme");
+// Select the transport before reading preferences or registering a session.
+// A failed demo import must never fall through to the local account APIs.
+const query = new URLSearchParams(location.search);
+const isDemo = query.has("demo");
+let demo;
+if (isDemo) {
+  // Node exposes public/ under /assets/. Static hosts keep the source tree.
+  const base = new URL(location.pathname === "/preview.html" ? "./assets/demo/" : "./demo/", import.meta.url);
+  const video = new URL("walkthrough.mp4", base);
+  const policy = document.createElement("meta");
+  policy.httpEquiv = "Content-Security-Policy";
+  policy.content = `connect-src ${video.href}; form-action 'none'; media-src 'self' blob:`;
+  document.head.append(policy);
+  document.documentElement.dataset.demo = "";
+  try {
+    const ui = await import(new URL("controls.js", base));
+    demo = ui.setupDemo({ showVideo: query.has("video"), applyView, refresh });
+  } catch (error) {
+    const warning = document.getElementById("systemError");
+    warning.hidden = false;
+    warning.textContent = "模拟演示加载失败。请刷新重试，当前页面未连接广告账户。";
+    throw error;
+  }
+}
+const storage = isDemo ? demo.storage : window.localStorage;
+const request = isDemo ? demo.request : window.fetch.bind(window);
+const Date = isDemo ? demo.Clock : window.Date;
+
+const savedTheme = storage.getItem("theme");
 if (savedTheme) document.documentElement.dataset.theme = savedTheme;
-let controlMode = localStorage.getItem("controlMode") || "learning";
-let currentView = localStorage.getItem("currentView") || "monitor";
+let controlMode = storage.getItem("controlMode") || "learning";
+let currentView = storage.getItem("currentView") || "monitor";
 let currentAiBatch = null;
 let latestState = null;
 let armedOnceRestoreTimer = null;
 let aiMemoryLoaded = false;
-let trendGranularity = localStorage.getItem("trendGranularity") || "5";
+let trendGranularity = storage.getItem("trendGranularity") || "5";
 let sopDraft = null;
 let sopSaveTimer = null;
 let sopEditing = false;
 let dingtalkEditing = false;
-localStorage.removeItem("engineeringMonitorExpanded");
-let engineeringMonitorExpanded = localStorage.getItem("engineeringMonitorExpandedV2") === "1";
+storage.removeItem("engineeringMonitorExpanded");
+let engineeringMonitorExpanded = storage.getItem("engineeringMonitorExpandedV2") === "1";
 let lastEngineeringAlertKey = "";
 let lastEngineeringAlertAt = 0;
 let engineeringPollRunning = false;
@@ -177,8 +205,8 @@ function actionTone(action) {
 }
 
 function badge(text, tone = "") { return `<span class="badge ${tone}">${text}</span>`; }
-function isExpanded(key) { return localStorage.getItem(COLLAPSE_KEYS[key]) === "expanded"; }
-function setExpanded(key, value) { localStorage.setItem(COLLAPSE_KEYS[key], value ? "expanded" : "collapsed"); }
+function isExpanded(key) { return storage.getItem(COLLAPSE_KEYS[key]) === "expanded"; }
+function setExpanded(key, value) { storage.setItem(COLLAPSE_KEYS[key], value ? "expanded" : "collapsed"); }
 function configureToggle(id, key, total, visible) {
   const node = $(id);
   if (!node) return;
@@ -201,9 +229,9 @@ function linePath(points) {
   commands.push(`T ${last.x.toFixed(2)} ${last.y.toFixed(2)}`);
   return commands.join(" ");
 }
-async function getJson(url) { const response = await fetch(url, { cache: "no-store" }); if (!response.ok) throw new Error(`${response.status}`); return response.json(); }
+async function getJson(url) { const response = await request(url, { cache: "no-store" }); if (!response.ok) throw new Error(`${response.status}`); return response.json(); }
 async function postJson(url, body = {}) {
-  const response = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const response = await request(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   const data = await response.json();
   if (!response.ok || data.ok === false) {
     const error = new Error(data.error || `${response.status}`);
@@ -666,7 +694,8 @@ function renderStatusBar(state) {
   const config = state.config || {}, trend = selectTrendData(state);
   const lifecycle = state.liveLifecycle || {};
   const spend5m = state.fiveMinSpend ?? state.metrics?.fiveMinSpend ?? state.metrics?.flowSpeed ?? trend.at(-1)?.cost;
-  const roi5m = spend5m && trend.at(-1)?.revenue ? ratio(Number(trend.at(-1).revenue) / Number(spend5m)) : null;
+  const revenue5m = state.fiveMinRevenue ?? trend.at(-1)?.revenue;
+  const roi5m = spend5m && revenue5m ? ratio(Number(revenue5m) / Number(spend5m)) : null;
   $("liveStatus").textContent = lifecycle.status === "off_air" ? "⚫ 已下播" : lifecycle.status === "suspected_off_air" ? "🟠 疑似下播" : isLiveNow(config) ? "🟢 直播中" : "🔴 未开播";
   $("openTime").textContent = `开播时间：${config.openTime || "--"}`;
   $("liveDuration").textContent = `已直播：${liveDurationText(config)}`;
@@ -948,8 +977,8 @@ async function toggleAiTakeover() {
       : { aiEnabled: true, actionMode: "review", executorDryRun: false };
     await postJson("/api/config", patch);
     controlMode = enabled ? "learning" : "auto";
-    localStorage.setItem("controlMode", controlMode);
-    localStorage.setItem("aiTakeoverDisabled", enabled ? "1" : "0");
+    storage.setItem("controlMode", controlMode);
+    storage.setItem("aiTakeoverDisabled", enabled ? "1" : "0");
     if (status) status.textContent = enabled ? "已关闭" : "待确认真点";
     await refresh();
   } catch (error) {
@@ -1003,6 +1032,11 @@ function renderVisualCapture(visual = null) {
 }
 
 async function refreshSecretStatus() {
+  if (isDemo) {
+    $("aiSecretStatus").textContent = "模拟分析";
+    $("aiSecretStatus").className = "badge ready";
+    return;
+  }
   const data = await getJson("/api/secret/status");
   $("aiSecretStatus").textContent = data.configured ? "已配置 ✓" : "请先填 key";
   $("aiSecretStatus").className = data.configured ? "badge ready" : "badge warn";
@@ -1170,7 +1204,7 @@ function renderTrendChart(state = {}) {
   if (points.length < 1) { $("trendChart").innerHTML = `<div class="empty dark-empty">暂无数据</div>`; return; }
   const hasBoardTrend = selectedPoints.some((point) => point.source === "qianchuan_board_trend");
   const hasEstimatedMinute = selectedPoints.some((point) => point.estimatedMinute);
-  const source = hasBoardTrend ? "千川大屏趋势" : hasEstimatedMinute ? "近实时估算趋势" : (points.some((point) => point.source !== "visual_live_screen") ? "接口趋势" : "视觉估算趋势");
+  const source = hasBoardTrend ? (isDemo ? "模拟大屏趋势" : "千川大屏趋势") : hasEstimatedMinute ? "近实时估算趋势" : (points.some((point) => point.source !== "visual_live_screen") ? "接口趋势" : "视觉估算趋势");
   const sourceGranularity = selectedPoints.find((point) => Number.isFinite(metricNumber(point.sourceGranularity)))?.sourceGranularity;
   const bucketLabel = `${sourceGranularity || trendBucketMinutes()} 分钟粒度`;
   const chartNode = $("trendChart");
@@ -1468,7 +1502,7 @@ function canReview(action) { return ["pending_review", "ready_to_execute"].inclu
 function canExecute(action) { return action.status === "approved"; }
 function canCancel(action) { return action.status === "approved"; }
 function isCreateAction(action = {}) { return ["create_boost_task", "create_oneclick_task"].includes(action.type); }
-function needsRealCreateConfirm(action = {}) { return isCreateAction(action) && action.execution?.dryRun === true && action.execution?.ok === true; }
+function needsRealCreateConfirm(action = {}) { return !isDemo && isCreateAction(action) && action.execution?.dryRun === true && action.execution?.ok === true; }
 function renderActions(actions = [], state = {}) {
   const activeStatuses = ["pending_review", "approved", "ready_to_execute"];
   const activeActions = actions.filter((action) => activeStatuses.includes(action.status));
@@ -1568,8 +1602,9 @@ function latestAiBatch(actions = [], aiLogs = []) {
 }
 
 async function playDing() {
+  if (isDemo) return;
   try {
-    const response = await fetch("/assets/ding.mp3", { method: "HEAD", cache: "no-store" });
+    const response = await request("/assets/ding.mp3", { method: "HEAD", cache: "no-store" });
     if (response.ok) await new Audio("/assets/ding.mp3").play();
   } catch {}
 }
@@ -1592,13 +1627,13 @@ function showActionConfirmDialog(actions = [], reasoning = "") {
 }
 
 function markAiBatchDismissed(id) {
-  const dismissed = JSON.parse(localStorage.getItem("dismissedAiActionBatches") || "[]");
-  if (!dismissed.includes(id)) localStorage.setItem("dismissedAiActionBatches", JSON.stringify([...dismissed, id].slice(-50)));
+  const dismissed = JSON.parse(storage.getItem("dismissedAiActionBatches") || "[]");
+  if (!dismissed.includes(id)) storage.setItem("dismissedAiActionBatches", JSON.stringify([...dismissed, id].slice(-50)));
 }
 
 function unmarkAiBatchDismissed(id) {
-  const dismissed = JSON.parse(localStorage.getItem("dismissedAiActionBatches") || "[]");
-  localStorage.setItem("dismissedAiActionBatches", JSON.stringify(dismissed.filter((item) => item !== id)));
+  const dismissed = JSON.parse(storage.getItem("dismissedAiActionBatches") || "[]");
+  storage.setItem("dismissedAiActionBatches", JSON.stringify(dismissed.filter((item) => item !== id)));
 }
 
 const actionTypeLabels = {
@@ -1655,7 +1690,7 @@ function renderAiDialog(batch, eachMode = false) {
 function maybeShowAiDialog(state, aiLogs) {
   const batch = latestAiBatch(state.actions || [], aiLogs);
   if (!batch) return;
-  const dismissed = JSON.parse(localStorage.getItem("dismissedAiActionBatches") || "[]");
+  const dismissed = JSON.parse(storage.getItem("dismissedAiActionBatches") || "[]");
   if (dismissed.includes(batch.id) || $("aiDialog").open) return;
   currentAiBatch = batch;
   renderAiDialog(batch, false);
@@ -1694,8 +1729,8 @@ async function syncAiConfig() {
 
 function applyMode(mode, options = {}) {
   controlMode = mode === "auto" ? "auto" : "learning";
-  localStorage.setItem("controlMode", controlMode);
-  if (controlMode === "auto" && options.userAction) localStorage.setItem("aiTakeoverDisabled", "0");
+  storage.setItem("controlMode", controlMode);
+  if (controlMode === "auto" && options.userAction) storage.setItem("aiTakeoverDisabled", "0");
   document.querySelectorAll(".execution-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.execMode === (controlMode === "auto" ? "auto" : "review")));
   $("actionSection").classList.toggle("auto-mode", controlMode === "auto");
   $("autoMode").textContent = controlMode === "auto" ? "自动执行" : "调控学习";
@@ -1704,7 +1739,7 @@ function applyMode(mode, options = {}) {
   const patch = controlMode === "auto"
     ? { actionMode: "review", aiEnabled: true, executorDryRun: false }
     : { actionMode: "review" };
-  const takeoverDisabled = localStorage.getItem("aiTakeoverDisabled") === "1";
+  const takeoverDisabled = storage.getItem("aiTakeoverDisabled") === "1";
   if (!takeoverDisabled && (latestState?.config?.actionMode !== "review" || (controlMode === "auto" && (latestState?.config?.aiEnabled !== true || latestState?.config?.executorDryRun !== false)))) {
     postJson("/api/config", patch).then(() => {
       if (latestState?.config) Object.assign(latestState.config, patch);
@@ -1715,7 +1750,7 @@ function applyMode(mode, options = {}) {
 
 function applyView(view) {
   currentView = ["monitor", "sop", "learning"].includes(view) ? view : "monitor";
-  localStorage.setItem("currentView", currentView);
+  storage.setItem("currentView", currentView);
   document.querySelectorAll(".page-nav-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.view === currentView));
   document.querySelectorAll(".app-view").forEach((node) => { node.hidden = node.id !== `${currentView}Page`; });
   const executionSwitch = $("executionModeSwitch");
@@ -1880,7 +1915,7 @@ async function rejectAiBatch() {
   if (!currentAiBatch) return;
   const reason = askRejectReason();
   if (reason === null) return;
-  await Promise.all(currentAiBatch.actions.map((action) => fetch("/api/action/reject", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: action.id, reason }) })));
+  await Promise.all(currentAiBatch.actions.map((action) => request("/api/action/reject", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: action.id, reason }) })));
   markAiBatchDismissed(currentAiBatch.id);
   $("aiDialog").close();
   await refresh();
@@ -1915,7 +1950,7 @@ async function refresh() {
     const [state, logData, aiLogData, taskCollectData] = await Promise.all([getJson("/api/dashboard.php"), getJson("/api/learning-log.php?limit=50"), getJson("/api/ai-log?limit=50"), getJson("/api/task-collect/status")]);
     latestState = state;
     $("systemError").hidden = true;
-    $("syncStatus").textContent = "后台在线"; $("syncStatus").className = "pill live";
+    $("syncStatus").textContent = isDemo ? "模拟流在线" : "后台在线"; $("syncStatus").className = "pill live";
     renderStatusBar(state); renderSystemStatus(state); renderAiStatusBar(state); renderTaskCollectStatus(taskCollectData.taskCollectStatus || state.taskCollectStatus || {}); renderMetrics(state); renderVisualCapture(state.visualCapture); renderAiConfig(state.config || {}); renderInvestmentSop(state.config || {}); renderTrendChart(state); renderDailyReview(state); renderTaskHealth(state); renderActions(state.actions || [], state); renderAccountWarning(state); renderAiLogs(aiLogData.logs || []); renderLogs(logData.logs || [], state.actions || [], aiLogData.logs || []); maybeShowAiDialog(state, aiLogData.logs || []); applyMode(controlMode); applyView(currentView);
   } catch (error) {
     $("syncStatus").textContent = "后台离线"; $("syncStatus").className = "pill";
@@ -1936,9 +1971,9 @@ if (stopAiMonitorBtn) stopAiMonitorBtn.addEventListener("click", async () => {
   stopAiMonitorBtn.textContent = "关闭中";
   try {
     await postJson("/api/config", { aiEnabled: false, actionMode: "review", executorDryRun: true });
-    localStorage.setItem("aiTakeoverDisabled", "1");
+    storage.setItem("aiTakeoverDisabled", "1");
     controlMode = controlMode === "auto" ? "learning" : controlMode;
-    localStorage.setItem("controlMode", controlMode);
+    storage.setItem("controlMode", controlMode);
     await refresh();
   } catch (error) {
     $("systemError").hidden = false;
@@ -2175,7 +2210,7 @@ function openTaskActionDialog(kind, options = {}) {
     ${config.fields.map(fieldHtml).join("")}
     <label class="task-action-wide">备注<input name="command" type="text" placeholder="可选，例如：手动从任务行发起" /></label>
   `;
-  $("taskActionHint").textContent = config.hint;
+  $("taskActionHint").textContent = isDemo ? "仅演练审批流程，操作记录可在「调控学习」查看。" : config.hint;
   $("taskActionDialog").showModal();
 }
 
@@ -2211,7 +2246,7 @@ async function submitTaskActionDialog(event) {
 }
 
 $("triggerAiNow").addEventListener("click", async () => {
-  const steps = ["视觉刷新当前大屏", "写入核心指标", "调用 DeepSeek 分析", "生成调控建议"];
+  const steps = isDemo ? ["读取模拟大屏", "核对素材数据", "匹配演示规则", "生成模拟建议"] : ["视觉刷新当前大屏", "写入核心指标", "调用 DeepSeek 分析", "生成调控建议"];
   let stepIdx = 0;
   const updateProgress = () => {
     if (stepIdx < steps.length) {
@@ -2259,10 +2294,10 @@ $("manualActionForm").addEventListener("submit", async (event) => {
     $("manualActionResult").textContent = `生成失败：${friendlyError(error)}`;
   }
 });
-$("themeToggle").addEventListener("click", () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; localStorage.setItem("theme", t); });
+$("themeToggle").addEventListener("click", () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; storage.setItem("theme", t); });
 document.querySelectorAll("[data-trend-granularity]").forEach((btn) => btn.addEventListener("click", async () => {
   trendGranularity = btn.dataset.trendGranularity || "5";
-  localStorage.setItem("trendGranularity", trendGranularity);
+  storage.setItem("trendGranularity", trendGranularity);
   if (latestState) renderTrendChart(latestState);
   try {
     await postJson("/api/board-trend/run", { granularity: Number(trendGranularity) });
@@ -2414,7 +2449,7 @@ $("createTaskForm")?.addEventListener("submit", async (event) => {
   try {
     const result = await postJson("/api/action/command", { actionType: "create_boost_task", ...payload, command: "新建追投" });
     $("createTaskModal").close();
-    if (result.action) showActionConfirmDialog([result.action], "新建追投已提交，请确认执行。系统会先进行 dryRun，真实创建仍需二次确认。");
+    if (result.action) showActionConfirmDialog([result.action], isDemo ? result.action.reason : "新建追投已提交，请确认执行。系统会先进行 dryRun，真实创建仍需二次确认。");
     await refresh();
   } catch (error) {
     $("createTaskFormStatus").textContent = `无法提交：${friendlyError(error)}`;
@@ -2435,12 +2470,12 @@ $("taskActionClose")?.addEventListener("click", () => $("taskActionDialog").clos
 $("taskActionCancel")?.addEventListener("click", () => $("taskActionDialog").close());
 $("engineeringMonitorToggle")?.addEventListener("click", () => {
   engineeringMonitorExpanded = !engineeringMonitorExpanded;
-  localStorage.setItem("engineeringMonitorExpandedV2", engineeringMonitorExpanded ? "1" : "0");
+  storage.setItem("engineeringMonitorExpandedV2", engineeringMonitorExpanded ? "1" : "0");
   pollEngineeringMonitor();
 });
 $("engineeringMonitorDetails")?.addEventListener("click", () => {
   engineeringMonitorExpanded = !engineeringMonitorExpanded;
-  localStorage.setItem("engineeringMonitorExpandedV2", engineeringMonitorExpanded ? "1" : "0");
+  storage.setItem("engineeringMonitorExpandedV2", engineeringMonitorExpanded ? "1" : "0");
   pollEngineeringMonitor();
 });
 $("engineeringAlertClose")?.addEventListener("click", () => $("engineeringAlertDialog").close());
@@ -2453,12 +2488,13 @@ $("aiDialogActions").addEventListener("click", (event) => { const button = event
 
 const dashboardSessionId = globalThis.crypto?.randomUUID?.() || `dashboard-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 function updateDashboardSession(open) {
+  if (isDemo) return;
   const payload = JSON.stringify({ open, sessionId: dashboardSessionId });
   if (!open && navigator.sendBeacon) {
     navigator.sendBeacon("/api/dashboard/session", new Blob([payload], { type: "application/json" }));
     return;
   }
-  fetch("/api/dashboard/session", {
+  request("/api/dashboard/session", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: payload,
