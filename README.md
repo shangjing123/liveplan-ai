@@ -1,121 +1,104 @@
-<p align="center">
-  <img src="docs/assets/liveplan-workbench.png" alt="LivePlan AI 工作台界面：展示预算池与贴补配比双滑杆、实时测算账单卡及四维流量渠道拆解" width="920">
-</p>
-
 <h1 align="center">LivePlan AI</h1>
 
+<p align="center"><strong>抖音生活服务直播工作台 · 全案提案与千川实时投流</strong></p>
 <p align="center">
-  面向抖音生活服务 KA 商拓与综合商业运营的轻量化大促全案 AI 工作台。<br>
-  确定性财务算账、双层租户隔离 RAG 检索、三层自动化脱敏 ETL 与 5 维弹出式大纲拍板一体化交付。
+  <a href="https://shangjing123.github.io/liveplan-ai/">项目首页</a> ·
+  <a href="https://shangjing123.github.io/liveplan-ai/app.html#plan">在线做提案</a> ·
+  <a href="https://shangjing123.github.io/liveplan-ai/app.html#live">预览投流面板</a> ·
+  <a href="#本地运行">本地运行</a> ·
+  <a href="live/ARCHITECTURE.md">技术架构</a>
 </p>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Version-1.0.0--mvp-18181b?style=flat-square" alt="Version 1.0.0-mvp">
-  <img src="https://img.shields.io/badge/Zero--Build-ES%20Modules-1c6e40?style=flat-square" alt="Zero-Build ES Modules">
-  <img src="https://img.shields.io/badge/RAG-Dual--Layer%20%2B%2060%25%20Fuse-3f3f46?style=flat-square" alt="Dual-Layer RAG">
-  <img src="https://img.shields.io/badge/LLM-DeepSeek%20%7C%20Doubao%20%7C%20OpenAI-0e42d2?style=flat-square" alt="OpenAI Compatible">
-  <img src="https://img.shields.io/badge/License-MIT-71717a?style=flat-square" alt="MIT License">
-</p>
+[![LivePlan AI 首页。切换全案提案和直播实时投流，试算预算或查看模拟消耗趋势。](docs/assets/liveplan-overview.png)](https://shangjing123.github.io/liveplan-ai/)
 
-<p align="center">
-  <a href="https://shangjing123.github.io/liveplan-ai/"><strong>项目介绍主页</strong></a>
-  ·
-  <a href="https://shangjing123.github.io/liveplan-ai/app.html"><strong>在线交互工作台</strong></a>
-  ·
-  <a href="#五分钟快速启动"><strong>五分钟快速启动</strong></a>
-  ·
-  <a href="https://github.com/shangjing123/liveplan-ai/issues"><strong>提交 Issue</strong></a>
-</p>
+LivePlan AI 把商拓和直播运营放进同一个工作台。开播前，团队可以对照历史案例讨论预算分配，生成商户提案。开播后，运营可以跟踪千川消耗与成交，检查任务表现，按投放规则审核 AI 建议。
 
-> [!NOTE]
-> 在线版本为安全可交互的纯前端演示环境：默认启用**免 Key 演示模式**，所有算账、双层 RAG 检索、三层脱敏切片入库均在当前浏览器内完成；如需体验真实大模型文案润色，可点击工作台右上角「**配置 API Key**」填写 DeepSeek / 火山引擎豆包 / OpenAI 兼容 Key（仅存当前标签页 `sessionStorage`，关闭即清除，绝不上传至第三方服务器）。
+**想先试用？** 打开[交互首页](https://shangjing123.github.io/liveplan-ai/)，在「全案提案」中拖动贴补比例，观察投流预算如何变化。切到「直播实时投流」，沿趋势图查看每 5 分钟的模拟消耗。试算不会修改广告账户。
 
-> [!IMPORTANT]
-> **脱敏演示 MVP 声明**：项目内置的租户「北辰商业集团 · 大连北辰奥特莱斯（`tenant_id: beichen-dl`）」、15 份 L1 公共标杆与 5 条 L2 私有 SOP 均为 100% 虚拟脱敏教学/演示数据，不涉及任何真实企业保密流水或商业机密。
+## 选择运行方式
 
-## 什么是 LivePlan AI？
-
-LivePlan AI 是一套专为本地生活大促 KA 商拓场景设计的「**代码算账，AI 写策略**」全案策划工作台。它通过三步式引导（参数与预算博弈 → 双层 RAG 核验与 5 维大纲拍板 → 云文档终版交付），将原本需要数小时反复拉齐的奥特莱斯大促直播方案压缩至分钟级产出。
-
-项目采用零构建、零后端依赖的纯原生 ES Modules 架构，无账号体系、无埋点遥测。所有 GMV、投流 ROI、综合 ROI、场均 GPM、UV 价值与商场/专柜联合分摊发券量均由确定性代码引擎实时锁定核算，彻底消除大模型在 ToB 提案中常见的算账幻觉。
-
-## 五大核心模块
-
-| 模块路径 | 核心职责 | 关键能力 |
+| 你想做什么 | [网页版](https://shangjing123.github.io/liveplan-ai/app.html) | [本地工作台](#本地运行) |
 | --- | --- | --- |
-| [`engine/calculator.js`](engine/calculator.js) | 确定性双支柱财务与 KPI 测算引擎 | 锚定 L1 标杆投产比、55%–65% 黄金配比拐点、商场 25%+专柜 75% 联合分摊、GPM/UV 透明推导 |
-| [`engine/rag.js`](engine/rag.js) | 双层知识库隔离检索 + 三层自动化脱敏 ETL | L1/L2 租户隔离、Hybrid+Rerank 分项打分、60% 语义阈值动态熔断、Regex→NER→等比扰动脱敏 |
-| [`engine/ai.js`](engine/ai.js) | 双模式全案组装与大模型润色引擎 | 响应 Q1–Q5 大纲选项与战区/季节动态文案适配、内置免 Key 引擎 + OpenAI 兼容 API 实时润色 |
-| [`engine/exporter.js`](engine/exporter.js) | 多格式提案导出与安全转义引擎 | 一键复制飞书兼容 Markdown、导出排版精美的 Word (`.doc`) 与高精度打印版 PDF |
-| [`app.js`](app.js) / [`app.html`](app.html) | 极简三步交互工作台与 API Key 预留入口 | 默认收起侧栏 + `⌘K` 检索、统一高精度双滑杆、行内弹出式大纲浮层、右侧 Chunk 溯源与 ETL 抽屉 |
+| 测算预算、检索案例、生成并导出提案 | 可直接使用 | 可直接使用 |
+| 使用模型润色提案 | 可选，配置提案 API Key | 可选，配置提案 API Key |
+| 查看千川调控台 | 模拟趋势与界面预览 | 登录千川并连接 Chrome 后采集 |
+| 分析任务、审核动作、回看执行结果 | 仅展示示例 | 在本地运行，AI 分析需单独配置 |
 
-## 在线演示模式 vs. 自定义 API Key 模式
+网页版使用 GitHub Pages 静态部署。在线演示无需登录千川，不会发起真实投放。提案预算和千川账户预算相互独立。
 
-| 能力项 | 在线免 Key 演示模式（默认） | 填写自定义 API Key 模式 |
-| --- | --- | --- |
-| 三步工作流、双滑杆实时测算与 5 维大纲拍板 | 完整可用 | 完整可用 |
-| GMV / ROI / GPM / 联合分摊发券量核算 | 代码引擎确定性锁定 | 代码引擎确定性锁定（严禁大模型修改数字） |
-| 双层 RAG 检索、60% 熔断与三层脱敏入库 | 浏览器本地模拟 + `localStorage` 持久化 | 浏览器本地模拟 + `localStorage` 持久化 |
-| 终版全案总纲与博弈分析文案 | 内置策略引擎毫秒级生成 | 实时请求 DeepSeek / 火山豆包 / OpenAI 接口润色 |
-| 密钥与数据去向 | 无需密钥，纯本地运行 | Key 仅存当前标签页 `sessionStorage`，关闭即清空 |
+## 开播前做全案提案
 
-## 运行环境要求
+以年货节直播为例，20 万元总预算中，60% 的券面贴补占 12 万元，剩余 8 万元用于投流。调整比例后，工作台会重算 GMV、ROI、核销金额和渠道分配。**示例测算用于比较方案，实际成交以平台数据为准。**
 
-- **在线体验**：任意现代浏览器直接访问 [GitHub Pages 介绍主页](https://shangjing123.github.io/liveplan-ai/) 或 [在线工作台](https://shangjing123.github.io/liveplan-ai/app.html)
-- **本地运行**：Python 3（或任意静态文件服务器），**无需安装 Node.js 或执行打包构建**
+[![全案提案工作台，展示预算分配、测算账单和流量渠道拆解](docs/assets/liveplan-workbench.png)](https://shangjing123.github.io/liveplan-ai/app.html#plan)
 
-## 五分钟快速启动
+1. **分配预算**。选择商户、战区和大促节点，调整预算与贴补比例，查看商场和专柜分摊、发券上限与投流占比。
+2. **核对案例**。对照行业标杆与商户 SOP，确认流量、货盘、控价、核销和履约策略。点击「测试 60% 语义熔断」可以观察无关查询如何回退到通用规则。
+3. **交付提案**。核对引用来源，复制 Markdown、导出 Word 或打印为 PDF。默认使用内置文案，可选 DeepSeek、火山引擎豆包或 OpenAI 兼容接口润色。
 
-### 1. 克隆仓库
+检索与脱敏使用浏览器本地演示数据。导入的案例保存在该浏览器中，请只使用已获授权且已脱敏的内容。
+
+## 开播后看千川投流
+
+[![千川实时调控台，展示 16 项指标、AI 盯盘和任务健康度。图中均为模拟数据。](docs/assets/liveplan-monitor.png)](https://shangjing123.github.io/liveplan-ai/app.html#live)
+
+- **监控面板**汇总 16 项指标、分时趋势与任务健康度。结合采集时间和来源，检查净成交 ROI、基础消耗和追投占比。图中数值均为模拟数据。
+- **投放 SOP**记录目标 ROI、预算调整规则、直播时段和通知设置。可按需启用 AI 盯盘与钉钉通知。
+- **任务审批**支持核对暂停、预算、时长、ROI、新建追投及一键起量等建议。创建任务时可预览表单和截图。
+- **调控学习**提供决策、操作和反馈记录，方便团队复盘。
+
+> [!WARNING]
+> **本地调控台可以操作真实广告账户。** 初次体验请保留审批模式和 dryRun，核对账户、目标 ROI、金额及执行方式。自动执行、AI 接管、单次真实点击和部分审批操作可能产生广告费用。切回提案页不会停止后台调度。
+
+## 本地运行
+
+主工作台使用 Node.js 22 或更高版本，无需安装 npm 依赖。使用 Git 和 Bash 的环境可直接运行以下命令。
 
 ```bash
 git clone https://github.com/shangjing123/liveplan-ai.git
 cd liveplan-ai
+./start.sh
 ```
 
-### 2. 启动本地静态服务
+打开 [工作台](http://localhost:8765/app.html)。顶栏可切换[全案提案](http://localhost:8765/app.html#plan)和[直播实时投流](http://localhost:8765/app.html#live)，同一页面内切换保留已输入的提案。刷新前请先导出。停止本地服务请在终端按 Ctrl+C。
+
+### 接入千川
+
+1. 首次接入前，在仓库根目录运行 `cp -n live/config.example.json live/config.json`。填写账户 ID、直播时段和业务规则，清空未使用的密钥占位符。已有配置时先核对当前设置。
+2. 按[投流配置说明](live/README.md)启动独立的 Chrome 调试窗口，登录已授权的千川账户，打开投放管理和直播大屏。
+3. 在调控台检查工程监控、采集时间和「投放 SOP」。没有接入浏览器时会显示采集告警。已保存的本机状态可能影响生效值，使用前请检查实际参数。
+
+| 默认端口 | 用途 |
+| --- | --- |
+| `8765` | LivePlan 工作台，由 `LIVEPLAN_PORT` 配置 |
+| `8788` | [独立调控台](http://127.0.0.1:8788/preview.html)与扩展接口，由 `PORT` 配置。更换端口需同步调整扩展 |
+| `9222` | 独立 Chrome 的本地调试端口 |
+
+## 代码与验证
+
+| 位置 | 职责 |
+| --- | --- |
+| [工作台入口](app.html) · [页面切换](workspace.js) | 同页切换提案与投流，首次进入投流时加载调控台 |
+| [预算测算](engine/calculator.js) · [案例检索](engine/rag.js) | 财务指标计算、案例排序、检索回退和脱敏导入 |
+| [策略生成](engine/ai.js) · [文档导出](engine/exporter.js) | 组装提案、可选模型润色、多格式导出 |
+| [本地服务](live/local-backend/server.js) · [调控台](live/local-backend/public/) | 采集调度、状态汇总、规则与动作审批 |
+| [采集与执行](live/local-backend/executor/) · [分析与通知](live/local-backend/lib/) | 大屏、趋势、计划、小时、任务、素材库与素材筛选，模型适配及通知 |
+| [Chrome 扩展](live/chrome-extension/) · [巡检页](live/qianchuan-live-dashboard/) | 辅助读取页面字段、同步快照、保存巡检记录 |
+
+在仓库根目录执行离线回归测试，无需接入广告账户或模型服务。
 
 ```bash
-./start.sh
-# 或直接使用 Python 3 启动：
-python3 -m http.server 8765
+node --test live/local-backend/test/*.test.js live/local-backend/executor/*.test.js
 ```
 
-在浏览器打开：
-- 项目介绍主页：`http://localhost:8765/`
-- 在线交互工作台：`http://localhost:8765/app.html`
+更多检查见[后端验证指南](live/local-backend/README.md)和[采集路线说明](live/ARCHITECTURE.md)。
 
-### 3. 预留 API Key 配置方式（可选）
+## 本地数据与密钥
 
-1. **推荐（页面直填）**：在工作台右上角点击「**配置 API Key**」按钮，一键选择 `DeepSeek` / `火山引擎豆包`（Model 需填方舟推理接入点 ID `ep-...`） / `OpenAI` 预设并填入 Key 保存即可。
-2. **本地模板参考**：仓库内置 [`config.example.js`](config.example.js) 供查看字段说明；真实 Key 切勿写入代码或提交至公开仓库（`.env` / `config.local.js` 已加入 `.gitignore`）。
+- 提案 API Key 暂存于当前标签页的 `sessionStorage`。启用模型润色时，浏览器会把密钥和请求内容发送到所选服务。模型地址、名称与导入的案例保存在浏览器本地。
+- 投流的配置、密钥、日志及截图保存在 `live/config.json`、`live/dashboard-settings.json` 和 `live/local-backend/data/` 等本机路径，均由 Git 忽略。请用 `./start.sh` 启动，避免将整个工作目录作为静态文件目录对外提供。
+- 投流设置默认只写入本机。显式设置 `LIVEPLAN_GIT_SYNC=1` 后，配置变化可能触发快照提交以及向 `origin` 推送当前分支，包括其他尚未推送的提交。启用前请核对仓库和权限。
 
-## 核心使用流程
+## 许可
 
-```text
-Step 1 商业参数与预算博弈（拖动双滑杆实时看右侧测算账单）
-  → Step 2 双层 RAG 核验（L1/L2 打分 + 60% 熔断）& 行内浮层拍板 Q1–Q5
-  → Step 3 终版云文档交付（右侧抽屉溯源核验 + Markdown / Word / PDF 导出）
-```
-
-### 验证 60% 语义阈值熔断
-
-在 Step 1 点击「**测试 60% 语义熔断**」（或输入任意非奥莱直播领域词汇如 `火锅店开业`），右侧账单状态栏与 Step 2 将立即触发 **< 60% 熔断**，自动拦截无关 L2 私有切片召回并降级为行业通用规则，防止幻觉拼凑。
-
-### 验证三层自动化脱敏入库 ETL
-
-点击工作台右上角盾牌图标（或侧栏「三层脱敏入库 ETL」），在右侧滑出抽屉中执行：
-1. **L1 Regex 掩码层**：拦截手机号、内部工号、邮箱；
-2. **L2 泛化 NER 替换层**：将真实商场主体与姓氏职衔泛化为带地域/体量属性的检索标签；
-3. **L3 数值等比扰动层**：财务绝对金额统一乘以 `0.90` 隐秘系数，抹去真实流水的同时保证 ROI 比例零失真；
-4. 点击写入 L2 私有库后，新切片将持久化并立即参与实时召回与引用溯源。
-
-## 本地数据、隐私与安全边界
-
-- **零服务端留存**：本项目为纯静态前端应用，不存在自建后端服务器，不收集任何用户输入或 API Key。
-- **密钥隔离策略**：在页面弹窗填写的 API Key 仅写入浏览器 `sessionStorage`，关闭标签页自动销毁；非敏感接口 URL 与模型名保存在 `localStorage`。
-- **XSS 与导出安全**：所有用户输入与脱敏切片在渲染 HTML 及导出 Word 文档前均经过严格转义处理。
-
-## License
-
-本项目基于 [MIT License](LICENSE) 开源，欢迎用于学习研究与作品集展示。
+LivePlan AI 使用 [MIT 许可](LICENSE)。千川投流模块基于开源实现集成和重构，保留[该模块的 MIT 许可](live/LICENSE)。

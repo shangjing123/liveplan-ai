@@ -1,0 +1,4 @@
+interface:
+  display_name: "千川任务采集"
+  short_description: "LivePlan · 调控任务采集"
+  default_prompt: "使用 $qianchuan-task-collector 排查调控任务采集。分别核查素材追投和一键起量的采集状态。某一路线超时时，需要保留其他已接收的结果。"

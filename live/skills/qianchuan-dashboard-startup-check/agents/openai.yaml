@@ -1,0 +1,4 @@
+interface:
+  display_name: "千川调控台启动自检"
+  short_description: "LivePlan · 启动自检"
+  default_prompt: "使用 $qianchuan-dashboard-startup-check 排查启动自检。先区分工作台可访问、CDP 可用和采集正常三种状态。默认打开面板与严格自检的通过条件不同。"

@@ -1,412 +1,356 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LivePlan AI · 抖音生活服务 KA 商拓全案工作台</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LivePlan AI · 直播全案提案与千川实时投流工作台</title>
+  <meta name="description" content="在 LivePlan AI 里测算直播预算、检索案例并导出提案。开播后，用本地千川调控台跟踪消耗、成交和 ROI，审核 AI 投放建议。">
+  <meta property="og:title" content="LivePlan AI · 直播全案提案与千川实时投流工作台">
+  <meta property="og:description" content="在线试算贴补和投流预算，预览千川调控台，或在本地接入实时投放数据。">
+  <meta property="og:image" content="https://shangjing123.github.io/liveplan-ai/docs/assets/liveplan-overview.png">
+  <link rel="icon" href="./lp.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./workspace.css">
   <style>
-    :root {
-      --bg-warm: #f8f7f4;
-      --bg-white: #ffffff;
-      --border-hair: #ecebe7;
-      --border-def: #e2e1dc;
-      --ink: #18181b;
-      --text-sec: #3f3f46;
-      --text-tri: #71717a;
-      --text-mut: #9a9892;
-      --sage-bg: #eef7f1;
-      --sage-border: #cde6d6;
-      --sage-text: #1c6e40;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "SF Pro Text", sans-serif;
-      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    * { box-sizing: border-box }
+    :root { --green: #176445; --line: #e2e3df; --muted: #5b6064 }
+    body { margin: 0; color: var(--ink); background: white; font: 15px/1.7 var(--font-sans); -webkit-font-smoothing: antialiased }
+    :is(h1,h2,h3,p,figure,ul,pre) { margin: 0 }
+    a { color: inherit; text-decoration: none }
+    button, input { color: inherit; font: inherit; cursor: pointer }
+    button { border: 0; background: transparent }
+    a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #389b79; outline-offset: 4px }
+    [hidden] { display: none !important }
+    .wrap { width: min(1140px, 90%); margin: 0 auto }
+    .row { display: flex; align-items: center; gap: 12px }
+    .between { justify-content: space-between }
+    .brand { display: inline-flex; gap: 10px; align-items: center; font-size: 18px; font-weight: 700; letter-spacing: -.04em }
+    header { border-bottom: 1px solid var(--line) }
+    header .wrap { min-height: 72px }
+    nav.row { gap: 32px; font-size: 14px; font-weight: 500 }
+    nav a:hover, footer a:hover { color: var(--green); text-decoration: underline; text-underline-offset: 5px }
+    .repo { display: inline-flex; align-items: center; gap: 7px }
+    .button { display: inline-flex; align-items: center; justify-content: center; padding: 0 20px; min-height: 46px; border-radius: 8px; border: 1px solid var(--border-default); font-size: 15px; font-weight: 600; background: white }
+    .button:hover { border-color: var(--ink) }
+    .primary { background: var(--ink); color: white; border-color: var(--ink) }
+    .primary:hover { background: var(--green); border-color: var(--green) }
+    .hero { background: #f8f8f5; border-bottom: 1px solid var(--line) }
+    .hero-grid { padding: clamp(60px,7vw,108px) 0; display: grid; grid-template-columns: .88fr 1.12fr; align-items: center; gap: 6% }
+    h1 { font-size: clamp(42px,4.55vw,64px); line-height: 1.2; letter-spacing: -.045em; font-weight: 750 }
+    .lead { font-size: 17px; color: #484c50; max-width: 26em; text-wrap: balance; margin: 23px 0 30px; line-height: 1.85 }
+    .actions { flex-wrap: wrap }
+    .console { min-width: 0; border: 1px solid #d9ddd6; border-radius: 16px; background: white; box-shadow: 0 18px 40px -20px #28392d38, 0 2px 4px #28392d06; font-variant-numeric: tabular-nums }
+    .switcher { padding: 0 26px; border-bottom: 1px solid var(--line); gap: 4px }
+    .switcher button { padding: 19px 0 16px; border-bottom: 3px solid transparent; font-size: 15px; font-weight: 600; color: var(--muted) }
+    .switcher button + button { margin-left: 22px }
+    .switcher button[aria-pressed=true] { color: var(--ink); border-color: var(--ink) }
+    .sample { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center }
+    .sample::before { content: ''; width: 6px; height: 6px; background: #999d97; border-radius: 50% }
+    .demo { padding: 25px 26px 21px; min-height: 323px; display: flex; flex-direction: column; justify-content: space-between }
+    .totals { display: grid; grid-template-columns: 1.18fr 1fr .75fr; gap: 8px }
+    .totals span, .note, .times { display: block; color: var(--muted); font-size: 13px }
+    .totals strong { font-size: clamp(21px,2.1vw,30px); letter-spacing: -.035em; font-weight: 630; line-height: 1.5; white-space: nowrap }
+    .chart-label { display: flex; align-items: baseline; justify-content: space-between; margin-top: 22px; font-size: 13px; font-weight: 600 }
+    .chart-label output { font-weight: 500; color: var(--green) }
+    .plot { margin: 10px 0 5px; position: relative; height: 137px }
+    .plot svg { width: 100%; height: 100%; display: block; overflow: visible }
+    .plot input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: crosshair }
+    .plot:focus-within { outline: 2px solid var(--green); outline-offset: 5px; border-radius: 3px }
+    #point { position: absolute; width: 11px; height: 11px; border-radius: 50%; transform: translate(-50%,-50%); border: 2px solid white; background: var(--green); box-shadow: 0 0 0 4px #17644521; pointer-events: none }
+    .times { display: flex; justify-content: space-between; font-size: 12px; color: #676c70 }
+    .adjustments { display: grid; gap: 17px; margin: 19px 0 13px; font-size: 14px; font-weight: 550 }
+    .adjustments input { display: block; margin: 9px 0 0; width: 100%; accent-color: var(--green) }
+    .adjustments output { color: var(--green) }
+    .demo .note { border-top: 1px solid var(--line); padding-top: 12px }
+    .feature { display: grid; grid-template-columns: 30% 64%; gap: 6%; align-items: center; padding: 84px 0 }
+    .feature + .feature { grid-template-columns: 64% 30%; border-top: 1px solid var(--line) }
+    #live .copy { order: 2 }
+    .phase { display: flex; align-items: center; gap: 8px; color: var(--green); font-size: 14px; font-weight: 600 }
+    .phase svg { height: 19px; width: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round }
+    h2 { font-size: clamp(28px,2.7vw,37px); letter-spacing: -.035em; line-height: 1.34; margin: 10px 0 22px }
+    .feature ul { list-style: none; padding: 0; display: grid; gap: 16px; color: var(--muted) }
+    .feature li strong { display: block; font-weight: 620; color: var(--ink) }
+    .textlink { display: inline-block; color: var(--green); font-weight: 600; text-decoration: underline; text-underline-offset: 5px }
+    .feature .textlink { margin-top: 24px }
+    .shot { display: block; padding: 9px; background: #f5f5f1; border: 1px solid var(--line); border-radius: 12px; cursor: zoom-in }
+    .shot:hover { border-color: var(--border-strong) }
+    .shot img { display: block; width: 100%; height: auto; border-radius: 5px; border: 1px solid var(--line) }
+    figcaption { margin-top: 10px; text-align: center; font-size: 13px; color: var(--muted) }
+    .setup { padding: 64px 0; background: #f4f6f2; border-block: 1px solid var(--line) }
+    .setup .wrap { display: grid; grid-template-columns: 43% 51%; gap: 6%; align-items: center }
+    .setup h2 { margin: 0 0 12px }
+    .setup p { color: #4b5150; max-width: 32em }
+    .setup p + p { margin-top: 14px }
+    .terminal { background: #1c211f; border-radius: 12px; color: white; overflow: hidden }
+    .terminal .row { border-bottom: 1px solid #ffffff24; padding: 10px 20px; color: #d6dcd7; font-size: 13px }
+    .terminal button { color: white; padding: 4px 9px; border-radius: 5px; background: #ffffff14 }
+    .terminal button:hover { background: #ffffff25 }
+    pre { overflow: auto; padding: 21px; line-height: 2 }
+    code { font: 13px/2 var(--font-mono) }
+    footer { padding: 28px 0; font-size: 13px; color: var(--muted) }
+    footer .row { gap: 22px; flex-wrap: wrap }
+    footer strong { margin-right: auto; color: var(--ink) }
+    @media (max-width: 980px) {
+      .hero-grid { gap: 4%; grid-template-columns: 41% 55% }
+      h1 { font-size: 4.7vw }
+      .lead { font-size: 15px }
+      .switcher { padding: 0 18px }
+      .demo { padding: 20px 18px; min-height: 300px }
+      .feature, .feature + .feature { gap: 5%; grid-template-columns: 37% 58%; padding: 56px 0 }
+      .feature + .feature { grid-template-columns: 58% 37% }
+      .feature ul, .setup p { font-size: 14px }
+      .setup .wrap { grid-template-columns: 39% 56%; gap: 5% }
+      .actions .button { padding: 0 13px; font-size: 14px }
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: var(--font-sans);
-      background: var(--bg-white);
-      color: var(--ink);
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
+    @media (max-width: 760px) {
+      header .wrap { min-height: 62px }
+      nav.row { gap: 18px; font-size: 13px }
+      nav .tour-link { display: none }
+      .brand { font-size: 16px; gap: 7px }
+      .hero-grid, .feature, .feature + .feature, .setup .wrap { grid-template-columns: minmax(0,1fr); gap: 32px }
+      .hero-grid { padding: 48px 0 }
+      h1 { font-size: clamp(36px, 9.1vw, 48px) }
+      .lead { margin: 16px 0 20px; max-width: 34em }
+      .actions .button { padding: 0 18px }
+      #live .copy { order: 0 }
+      .feature, .setup { padding: 46px 0 }
+      .shot { padding: 5px }
+      h2 { margin: 8px 0 15px }
+      .feature .textlink { margin-top: 15px }
+      .feature ul { gap: 12px }
+      pre { padding: 14px 16px; white-space: pre }
+      code { font-size: 12px }
+      footer .row { gap: 10px 15px }
     }
-    a { color: inherit; text-decoration: none; }
-    .mono { font-family: var(--font-mono); }
-
-    /* 顶栏 */
-    .nav {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border-hair);
+    @media (max-width: 490px) {
+      .switcher { padding: 0 14px }
+      .switcher button { font-size: 14px; padding: 14px 0 11px }
+      .switcher button + button { margin-left: 12px }
+      .demo { min-height: 268px; padding: 18px 14px 14px }
+      .totals span, .note, .chart-label, .sample { font-size: 12px }
+      .totals strong { font-size: clamp(16px,4.9vw,22px) }
+      .plot { height: 116px }
+      .times { font-size: 11px }
+      .adjustments { gap: 11px; margin: 12px 0 }
     }
-    .nav-inner {
-      max-width: 1080px;
-      margin: 0 auto;
-      height: 56px;
-      padding: 0 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-weight: 700;
-      font-size: 14.5px;
-    }
-    .brand-mark {
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      background: var(--ink);
-      color: #fff;
-      font-size: 11px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      font-size: 13px;
-      color: var(--text-tri);
-    }
-    .nav-links a:hover { color: var(--ink); }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      height: 36px;
-      padding: 0 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      border: 1px solid var(--border-def);
-      background: var(--bg-white);
-      color: var(--ink);
-      transition: all 0.14s;
-      cursor: pointer;
-    }
-    .btn:hover { background: var(--bg-warm); border-color: #c8c6bf; }
-    .btn-ink {
-      background: var(--ink);
-      border-color: var(--ink);
-      color: #fff;
-    }
-    .btn-ink:hover { background: #27272a; border-color: #27272a; color: #fff; }
-    .btn-lg { height: 42px; padding: 0 22px; font-size: 14px; }
-
-    /* Hero */
-    .hero {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 64px 24px 48px;
-      text-align: center;
-    }
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 4px 12px;
-      border-radius: 99px;
-      background: var(--bg-warm);
-      border: 1px solid var(--border-def);
-      font-size: 11.5px;
-      color: var(--text-sec);
-      margin-bottom: 18px;
-    }
-    .eyebrow-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--sage-text);
-    }
-    .hero h1 {
-      font-size: clamp(32px, 5vw, 48px);
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      line-height: 1.15;
-      margin-bottom: 16px;
-    }
-    .hero-sub {
-      max-width: 660px;
-      margin: 0 auto 28px;
-      font-size: 15.5px;
-      color: var(--text-tri);
-    }
-    .hero-actions {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 44px;
-    }
-    .hero-shot-wrap {
-      border: 1px solid var(--border-def);
-      border-radius: 14px;
-      background: var(--bg-warm);
-      padding: 10px;
-      box-shadow: 0 20px 50px rgba(24, 24, 27, 0.08);
-    }
-    .hero-shot-wrap img {
-      width: 100%;
-      display: block;
-      border-radius: 8px;
-      border: 1px solid var(--border-hair);
-    }
-
-    /* Section */
-    .section {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 56px 24px;
-      border-top: 1px solid var(--border-hair);
-    }
-    .section-kicker {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-mut);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 8px;
-    }
-    .section-title {
-      font-size: 26px;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      margin-bottom: 10px;
-    }
-    .section-desc {
-      font-size: 14px;
-      color: var(--text-tri);
-      max-width: 640px;
-      margin-bottom: 28px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-    .card {
-      background: var(--bg-warm);
-      border: 1px solid var(--border-hair);
-      border-radius: 10px;
-      padding: 20px 22px;
-    }
-    .card-num {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-mut);
-      margin-bottom: 8px;
-    }
-    .card h3 {
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .card p {
-      font-size: 13px;
-      color: var(--text-tri);
-    }
-
-    /* 表格 */
-    .table-wrap {
-      border: 1px solid var(--border-def);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    th, td {
-      padding: 12px 16px;
-      text-align: left;
-      border-bottom: 1px solid var(--border-hair);
-    }
-    th {
-      background: var(--bg-warm);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-tri);
-      text-transform: uppercase;
-    }
-    tr:last-child td { border-bottom: none; }
-
-    .callout {
-      background: var(--sage-bg);
-      border: 1px solid var(--sage-border);
-      color: #164e2f;
-      border-radius: 10px;
-      padding: 16px 20px;
-      font-size: 13px;
-      margin-top: 24px;
-    }
-
-    .footer {
-      border-top: 1px solid var(--border-hair);
-      background: var(--bg-warm);
-      padding: 28px 24px;
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-tri);
-    }
-
-    @media (max-width: 820px) {
-      .grid-3 { grid-template-columns: 1fr; }
-      .nav-links { display: none; }
+    @media (max-width: 360px) {
+      .repo svg, .sample::before { display: none }
+      .actions .button { padding: 0 12px }
+      .switcher button { font-size: 13px }
+      .totals span, .sample { font-size: 11px }
     }
   </style>
 </head>
 <body>
-  <header class="nav">
-    <div class="nav-inner">
-      <div class="brand">
-        <span class="brand-mark">LP</span>
-        <span>LivePlan AI</span>
-      </div>
-      <nav class="nav-links">
-        <a href="#modules">核心模块</a>
-        <a href="#workflow">三步工作流</a>
-        <a href="#modes">演示 vs API 模式</a>
-        <a href="https://github.com/shangjing123/liveplan-ai" target="_blank" rel="noopener">GitHub</a>
+  <header>
+    <div class="wrap row between">
+      <a class="brand" href="./"><img src="./lp.svg" width="30" height="30" alt="">LivePlan AI</a>
+      <nav class="row" aria-label="项目导航">
+        <a class="tour-link" href="#plan">全案提案</a>
+        <a class="tour-link" href="#live">直播实时投流</a>
+        <a href="#setup">本地运行</a>
+        <a class="repo" href="https://github.com/shangjing123/liveplan-ai">GitHub
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+        </a>
       </nav>
-      <a href="./app.html" class="btn btn-ink">进入在线工作台 ›</a>
     </div>
   </header>
-
   <main>
     <section class="hero">
-      <div class="eyebrow">
-        <span class="eyebrow-dot"></span>
-        <span class="mono">DETERMINISTIC ENGINE · DUAL-LAYER RAG · ZERO BUILD</span>
-      </div>
-      <h1>代码算账，AI 写策略。<br/>KA 商拓直播全案 AI 工作台</h1>
-      <p class="hero-sub">
-        面向抖音生活服务 KA 综合商业运营的轻量化全案策划 MVP。集成确定性双支柱 GMV/ROI 测算引擎、L1/L2 双层租户隔离 RAG 检索（含 60% 语义阈值熔断）与三层自动化脱敏 ETL 流水线，内置免 Key 演示与自定义大模型 API 润色双模式。
-      </p>
-      <div class="hero-actions">
-        <a href="./app.html" class="btn btn-ink btn-lg">打开在线交互工作台 →</a>
-        <a href="https://github.com/shangjing123/liveplan-ai" target="_blank" rel="noopener" class="btn btn-lg">查看 GitHub 源码</a>
-      </div>
-      <div class="hero-shot-wrap">
-        <img src="./docs/assets/liveplan-workbench.png" alt="LivePlan AI 在线工作台主界面：预算滑轨与实时测算账单" />
-      </div>
-    </section>
-
-    <section id="modules" class="section">
-      <div class="section-kicker">Core Architecture</div>
-      <h2 class="section-title">五大核心引擎模块</h2>
-      <p class="section-desc">所有财务数字均由前端确定性代码引擎锁定核算，彻底杜绝大模型在 ToB 提案中胡编 GMV、预算加总失真等幻觉问题。</p>
-      <div class="grid-3">
-        <div class="card">
-          <div class="card-num">01 · CALCULATOR</div>
-          <h3>双支柱确定性算账引擎</h3>
-          <p>锚定 L1 标杆真实投产比，拆分「商业化付费投流 GMV + 货盘贴补/职人生态 GMV」，显式建模商场 25% + 专柜 75% 联合分摊与净核销发券上限。</p>
+      <div class="wrap hero-grid">
+        <div>
+          <h1>开播前做提案，<br>开播后盯投流。</h1>
+          <p class="lead">在 LivePlan AI 里分配预算，生成直播方案。开播后，切到千川调控台跟踪消耗与成交，审核 AI 建议。</p>
+          <div class="row actions">
+            <a class="button primary" href="./app.html#plan">打开提案工作台</a>
+            <a class="button" href="./app.html#live">查看投流面板</a>
+          </div>
         </div>
-        <div class="card">
-          <div class="card-num">02 · DUAL-LAYER RAG</div>
-          <h3>双层知识库与 60% 熔断</h3>
-          <p>严格隔离 L1 公共脱敏标杆库（15 份）与 L2 租户私有 SOP（tenant_id 强制过滤）；遇到库外冷门意图低于 60% 阈值时自动熔断防幻觉拼凑。</p>
-        </div>
-        <div class="card">
-          <div class="card-num">03 · 3-LAYER ETL</div>
-          <h3>三层自动化脱敏入库</h3>
-          <p>L1 Regex 隐私掩码 → L2 泛化 NER 实体替换 → L3 数值等比缩放（×0.9 保真 ROI 抹去绝对流水），清洗后实时写入 L2 并参与召回溯源。</p>
-        </div>
-        <div class="card">
-          <div class="card-num">04 · OUTLINE POPOVER</div>
-          <h3>5 维大纲行内弹出拍板</h3>
-          <p>流量起号、货盘梯度、高奢控价隔离、防导购套补稽核与履约 SOP 五大维度点击即弹出浮层微调，实时联动 KPI 重算。</p>
-        </div>
-        <div class="card">
-          <div class="card-num">05 · DUAL-MODE AI</div>
-          <h3>预留 API Key 安全配置</h3>
-          <p>默认免 Key 零延迟体验；点击工作台右上角「配置 API Key」即可接入 DeepSeek / 火山豆包 / OpenAI 实时润色，Key 仅存当前标签页 sessionStorage。</p>
-        </div>
-        <div class="card">
-          <div class="card-num">06 · EXPORTER</div>
-          <h3>多格式一键提案交付</h3>
-          <p>终版云文档支持一键复制飞书兼容 Markdown、一键导出 Word (.doc) 与高精度打印版 PDF，并保留全部 RAG Chunk 溯源核验。</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="workflow" class="section">
-      <div class="section-kicker">Three-Step Flow</div>
-      <h2 class="section-title">三步完成一份可落地的 KA 全案</h2>
-      <div class="grid-3">
-        <div class="card">
-          <div class="card-num">STEP 01</div>
-          <h3>商业参数与预算博弈</h3>
-          <p>选定商户、战区与大促节点，拖动「全案预算池」与「券面贴补占比」双滑杆，右侧实时账单毫秒级刷新 GMV、ROI、GPM 与四维渠道拆解。</p>
-        </div>
-        <div class="card">
-          <div class="card-num">STEP 02</div>
-          <h3>双层 RAG 与大纲拍板</h3>
-          <p>核验 L2 租户私有 SOP 与 L1 标杆的 Hybrid + Rerank 分项打分，通过行内弹出浮层拍板 5 维策略方向。</p>
-        </div>
-        <div class="card">
-          <div class="card-num">STEP 03</div>
-          <h3>云文档终版与溯源交付</h3>
-          <p>自动生成含一页纸摘要、预算表、联合分摊发券表、风控 SOP 与复盘 KPI 的终版文档，点击切片编号即可侧滑核验原文。</p>
+        <div class="console" role="group" aria-label="工作台交互示例">
+          <div class="row switcher">
+            <button type="button" aria-pressed="false" aria-controls="budgetDemo">全案提案</button>
+            <button type="button" aria-pressed="true" aria-controls="monitorDemo">直播实时投流</button>
+            <span class="sample">模拟数据</span>
+          </div>
+          <div class="demo" id="monitorDemo">
+            <div class="totals">
+              <div><span>净成交金额 (元)</span><strong>83,993.09</strong></div>
+              <div><span>综合成本 (元)</span><strong>12,243.89</strong></div>
+              <div><span>净成交 ROI</span><strong>6.86</strong></div>
+            </div>
+            <div>
+              <div class="chart-label"><label for="moment">每 5 分钟消耗</label><output for="moment" id="cost"></output></div>
+              <div class="plot">
+                <svg viewBox="0 0 500 140" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0" stop-color="#48aa79" stop-opacity=".24"/>
+                      <stop offset="1" stop-color="#48aa79" stop-opacity=".015"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 2H500 M0 47H500 M0 92H500 M0 137H500" stroke="#dcdfda" stroke-dasharray="3 4"/>
+                  <path id="fill" fill="url(#area)"/>
+                  <path id="curve" fill="none" stroke="#1f8057" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                  <path id="guide" stroke="#408363" stroke-dasharray="4 4"/>
+                </svg>
+                <span id="point"></span>
+                <input id="moment" type="range" min="0" max="24" value="24" step="1">
+              </div>
+              <div class="times" aria-hidden="true"><span>18:00</span><span>18:30</span><span>19:00</span><span>19:30</span><span>20:00</span></div>
+            </div>
+          </div>
+          <div class="demo" id="budgetDemo" hidden>
+            <div class="totals" aria-live="polite">
+              <div><span>预估 GMV (万)</span><strong id="gmv"></strong></div>
+              <div><span>贴补 (万)</span><strong id="coupon"></strong></div>
+              <div><span>投流 (万)</span><strong id="ads"></strong></div>
+            </div>
+            <div class="adjustments">
+              <div>
+                <div class="row between"><label for="budget">全案预算</label><output id="amount" for="budget"></output></div>
+                <input id="budget" type="range" min="5" max="60" value="20">
+              </div>
+              <div>
+                <div class="row between"><label for="ratio">券面贴补占比</label><output id="share" for="ratio"></output></div>
+                <input id="ratio" type="range" min="30" max="80" step="5" value="60">
+              </div>
+            </div>
+            <p class="note">年货节示例。试算结果仅供参考，不会写入提案或广告账户。</p>
+          </div>
         </div>
       </div>
     </section>
-
-    <section id="modes" class="section">
-      <div class="section-kicker">Demo vs. Real LLM</div>
-      <h2 class="section-title">免 Key 演示模式 vs. 真实大模型模式</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>能力维度</th>
-              <th>在线免 Key 演示模式（默认）</th>
-              <th>自定义大模型 API 模式（右上角配置）</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>GMV / ROI / GPM / 发券量测算</td>
-              <td>确定性代码引擎实时锁定核算</td>
-              <td>确定性代码引擎实时锁定核算（严禁模型篡改数字）</td>
-            </tr>
-            <tr>
-              <td>双层 RAG 召回与 60% 阈值熔断</td>
-              <td>浏览器本地 Hybrid + Rerank 模拟</td>
-              <td>浏览器本地 Hybrid + Rerank 模拟</td>
-            </tr>
-            <tr>
-              <td>终版提案总纲与博弈分析文案</td>
-              <td>内置高仿真黑话策略引擎即时生成</td>
-              <td>直连 DeepSeek / 火山方舟豆包 / OpenAI 实时润色</td>
-            </tr>
-            <tr>
-              <td>API Key 隐私与存储边界</td>
-              <td>无需填写 Key</td>
-              <td>仅存当前标签页 <code>sessionStorage</code>，关闭即清空</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="callout">
-        <strong>合规与数据脱敏声明：</strong> 本项目内置租户「北辰商业集团 · 大连北辰奥特莱斯（<code>beichen-dl</code>）」及全部 L1/L2 案例数据均为 100% 虚拟脱敏演示数据，不包含任何真实商业机密或个人隐私信息。
+    <div class="wrap">
+      <section class="feature" id="plan">
+        <div class="copy">
+          <div class="phase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/></svg>全案提案</div>
+          <h2>一笔预算，怎么分？</h2>
+          <ul>
+            <li><strong>测算贴补和投流</strong>拖动两条滑杆，查看预估 GMV、ROI、发券上限和渠道分配。</li>
+            <li><strong>用案例核对策略</strong>对照行业案例和商户 SOP，确认流量、货盘、控价、核销与履约安排。</li>
+            <li><strong>交付完整方案</strong>核对引用来源，复制 Markdown、导出 Word 或打印成 PDF。</li>
+          </ul>
+          <a class="textlink" href="./app.html#plan">用示例商户做一份提案</a>
+        </div>
+        <figure>
+          <a class="shot" href="./docs/assets/liveplan-workbench.png" target="_blank" rel="noopener" aria-label="放大全案提案示例图">
+            <img src="./docs/assets/liveplan-workbench.png" alt="20 万元预算中，12 万元用于贴补，8 万元用于投流" width="1366" height="744">
+          </a>
+          <figcaption>在线即可试算和导出。默认使用演示案例，无需 API Key。</figcaption>
+        </figure>
+      </section>
+      <section class="feature" id="live">
+        <div class="copy">
+          <div class="phase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>直播实时投流</div>
+          <h2>开播后，该不该追投？</h2>
+          <ul>
+            <li><strong>先看数据是否够新</strong>核对采集时间与来源，在 16 项指标中查看消耗、净成交 ROI 和追投占比。</li>
+            <li><strong>再看是哪条任务</strong>展开追投和一键起量任务，检查预算、素材表现和分时趋势。</li>
+            <li><strong>按投放 SOP 审核</strong>结合 AI 建议核对目标与金额，在「调控学习」中回看决策与操作记录。</li>
+          </ul>
+          <a class="textlink" href="./app.html#live">查看千川调控台</a>
+        </div>
+        <figure>
+          <a class="shot" href="./docs/assets/liveplan-monitor.png" target="_blank" rel="noopener" aria-label="放大投流面板示例图">
+            <img loading="lazy" src="./docs/assets/liveplan-monitor.png" alt="千川调控台的实时指标、AI 盯盘与任务健康度，图中均为示例数据" width="1366" height="880">
+          </a>
+          <figcaption>图中数据为模拟值。实时采集与动作审批需要本地服务。</figcaption>
+        </figure>
+      </section>
+    </div>
+    <section class="setup" id="setup">
+      <div class="wrap">
+        <div>
+          <h2>在本地启动完整工作台</h2>
+          <p>用 Git 下载项目，使用 Node.js 22 或更高版本启动服务，然后<a class="textlink" href="http://localhost:8765/app.html" target="_blank" rel="noopener">打开本地工作台</a>。实时采集还需要独立的 Chrome 调试窗口和已登录的千川账户。</p>
+          <p>首次使用请保留审批模式与 dryRun。真实执行可能产生广告费用。<a class="textlink" href="https://github.com/shangjing123/liveplan-ai/blob/main/live/README.md">查看投流配置说明</a></p>
+        </div>
+        <div class="terminal">
+          <div class="row between"><span>终端 · macOS / Linux</span><button id="copy" type="button" aria-live="polite">复制命令</button></div>
+          <pre><code id="commands">git clone https://github.com/shangjing123/liveplan-ai.git
+cd liveplan-ai
+./start.sh</code></pre>
+        </div>
       </div>
     </section>
   </main>
-
-  <footer class="footer">
-    LivePlan AI · 纯原生 ES Modules 零构建部署 · <a href="./app.html" style="text-decoration:underline;">进入在线工作台</a> · <a href="https://github.com/shangjing123/liveplan-ai" target="_blank" rel="noopener" style="text-decoration:underline;">GitHub 仓库</a>
+  <footer>
+    <div class="wrap row"><strong>LivePlan AI</strong>
+      <a href="https://github.com/shangjing123/liveplan-ai">GitHub 仓库</a>
+      <a href="https://github.com/shangjing123/liveplan-ai/blob/main/live/ARCHITECTURE.md">技术架构</a>
+      <a href="https://github.com/shangjing123/liveplan-ai#许可">MIT 许可</a>
+    </div>
   </footer>
+  <script type="module">
+    import { calculatePlanMetrics } from './engine/calculator.js';
+    import { retrieveDualLayerRAG } from './engine/rag.js';
+
+    const byId = (id) => document.getElementById(id);
+    const modes = document.querySelectorAll('.switcher button');
+    for (const mode of modes) {
+      mode.addEventListener('click', () => {
+        for (const choice of modes) {
+          choice.setAttribute('aria-pressed', String(choice === mode));
+          byId(choice.getAttribute('aria-controls')).hidden = choice !== mode;
+        }
+      });
+    }
+
+    // The preview is read-only. No account, model, or backend requests are made here.
+    const samples = [47,61,53,78,67,101,91,122,79,86,57,98,116,109,164,143,152,127,114,159,187,152,182,173,201];
+    const points = samples.map((cost, i) => [500 * i / (samples.length - 1), 137 - cost * .61]);
+    const curve = 'M' + points.join(' L');
+    byId('curve').setAttribute('d', curve);
+    byId('fill').setAttribute('d', curve + ' L500 137 H0 Z');
+    const moment = byId('moment');
+    function showCost() {
+      const i = moment.valueAsNumber;
+      const [x,y] = points[i];
+      const time = `${18 + Math.floor(i / 12)}:${String(i % 12 * 5).padStart(2, '0')}`;
+      byId('point').style.left = `${x / 5}%`;
+      byId('point').style.top = `${y / 1.4}%`;
+      byId('guide').setAttribute('d', `M${x} ${y}V137`);
+      byId('cost').value = `${time}　¥${samples[i]}`;
+      moment.setAttribute('aria-valuetext', `${time} 消耗 ${samples[i]} 元`);
+    }
+    moment.addEventListener('input', showCost);
+    moment.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse' || event.buttons) return;
+      const box = moment.getBoundingClientRect();
+      moment.value = Math.round((event.clientX - box.left) / box.width * (samples.length - 1));
+      showCost();
+    });
+    showCost();
+
+    function estimate() {
+      const params = {
+        region: '东北-大连', node: '年前羽绒服大促', mallName: '大连北辰奥特莱斯',
+        budgetWan: byId('budget').valueAsNumber, subsidyRatioPct: byId('ratio').valueAsNumber,
+        constraints: ['防范高奢破价（如Coach不参券）', '防店员线下核销套补', '强推职人矩阵拉自然流', '绑定官方大促IP资源'],
+        customNote: ''
+      };
+      const cases = retrieveDualLayerRAG(params, 4, 5).topL1Cases.slice(0, 3);
+      const plan = calculatePlanMetrics(params, cases, { extraModules: ['winter_delay', 'roi_fuse', 'brand_signoff'] });
+      byId('amount').value = plan.totalBudget + ' 万元';
+      byId('share').value = plan.subsidyRatioPct + '%';
+      byId('gmv').textContent = plan.baseGmv;
+      byId('coupon').textContent = plan.subsidyBudget;
+      byId('ads').textContent = plan.adBudget;
+    }
+    byId('budget').addEventListener('input', estimate);
+    byId('ratio').addEventListener('input', estimate);
+    estimate();
+
+    byId('copy').addEventListener('click', async () => {
+      const code = byId('commands');
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        byId('copy').textContent = '已复制';
+      } catch {
+        window.getSelection().selectAllChildren(code);
+        byId('copy').textContent = '已选中，请手动复制';
+      }
+      setTimeout(() => { byId('copy').textContent = '复制命令'; }, 2200);
+    });
+  </script>
 </body>
 </html>

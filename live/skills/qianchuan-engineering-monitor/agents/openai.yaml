@@ -1,0 +1,4 @@
+name: qianchuan-engineering-monitor
+description: "LivePlan 采集器健康检查、告警去重和只读自动修复。"
+entry: SKILL.md
+version: 1

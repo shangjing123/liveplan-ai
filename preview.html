@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LivePlan AI · 直播实时投流预览</title>
+  <link rel="icon" href="./lp.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./workspace.css">
+  <link rel="stylesheet" href="./live/local-backend/public/preview.css">
+  <script type="module" src="./workspace.js"></script>
+  <style>
+    .intro { max-width: 1060px; margin: 0 auto; padding: 24px 18px; }
+    .intro p { color: var(--muted); line-height: 1.8; margin: 12px 0; }
+    .intro a { color: var(--ink); text-underline-offset: 3px; }
+    .intro .guide { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 12px; font-size: 14px; font-weight: 600; }
+    .intro .guide a { color: var(--green); }
+    .intro img { width: 100%; height: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <!-- Static hosting only. The local Node server maps /preview.html to the live console. -->
+  <header class="workspace-strip">
+    <nav class="lp-nav" aria-label="工作台"></nav>
+  </header>
+  <main class="intro">
+    <h1>直播实时投流预览</h1>
+    <p>这里展示千川调控台的模拟数据。网页版不会连接广告账户或提交投放动作。实时采集与审批需要启动本地服务，并在独立的 Chrome 调试窗口登录千川。</p>
+    <div class="guide">
+      <a href="./index.html#setup" target="_top">查看本地启动步骤</a>
+      <a href="https://github.com/shangjing123/liveplan-ai/blob/main/live/README.md" target="_blank" rel="noopener">配置千川采集</a>
+      <a href="http://localhost:8765/app.html#live" target="_blank" rel="noopener">已运行 ./start.sh，打开本地调控台</a>
+    </div>
+    <img src="./docs/assets/liveplan-monitor.png" width="1366" height="880" alt="千川调控台示例，所有数值为模拟数据">
+  </main>
+</body>
+</html>

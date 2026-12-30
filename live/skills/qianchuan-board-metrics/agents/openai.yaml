@@ -1,0 +1,3 @@
+description: "LivePlan · 直播大屏指标。先核对直播间和大屏标签，再确认七项指标与平台一致。订单指标写入 assistMetrics，观看转化使用 watchDealRate。"
+model: gpt-5
+reasoning_effort: high

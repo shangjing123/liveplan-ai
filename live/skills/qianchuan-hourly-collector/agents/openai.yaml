@@ -1,0 +1,4 @@
+interface:
+  display_name: "千川小时采集"
+  short_description: "LivePlan · 小时明细"
+  default_prompt: "使用 $qianchuan-hourly-collector 排查小时明细。先核对总消耗和仅基础两次读取是否对齐到同一小时，再计算追投占比。切换后检查当前表格状态。"

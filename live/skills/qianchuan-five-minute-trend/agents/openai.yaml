@@ -1,0 +1,3 @@
+description: "LivePlan · 大屏分时趋势。检查大屏标签和 DOM 就绪信号，再核对响应的时间粒度。累计值与每个时间段的增量需要分别验证。"
+model: gpt-5
+reasoning_effort: high

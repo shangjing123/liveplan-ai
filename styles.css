@@ -5,54 +5,6 @@
    零廉价渐变、零浮夸大圆角、零彩虹标签噪音，追求瑞士网格般的秩序感与高密度可读性
    ========================================================================== */
 
-:root {
-  /* Visitly 暖中性色阶 */
-  --bg-sidebar: #f8f7f4;
-  --bg-page: #ffffff;
-  --bg-subtle: #faf9f6;
-  --bg-hover: #f2f1ec;
-  --bg-muted-block: #ecebe6;
-
-  --border-hairline: #ecebe7;
-  --border-default: #e2e1dc;
-  --border-strong: #c8c6bf;
-
-  /* 墨黑主色与文字层次 */
-  --ink: #18181b;
-  --ink-hover: #27272a;
-  --text-primary: #18181b;
-  --text-secondary: #3f3f46;
-  --text-tertiary: #71717a;
-  --text-muted: #9a9892;
-
-  /* 极克制低饱和语义色（仅用于状态点缀） */
-  --sage-bg: #eef7f1;
-  --sage-border: #cde6d6;
-  --sage-text: #1c6e40;
-
-  --amber-bg: #fdf6e7;
-  --amber-border: #efd7a7;
-  --amber-text: #9a5b13;
-
-  --rose-bg: #fdf1ef;
-  --rose-border: #e7ada5;
-  --rose-text: #b83728;
-
-  --slate-tag-bg: #f3f2ee;
-  --slate-tag-text: #52525b;
-
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-
-  --shadow-xs: 0 1px 2px rgba(24, 24, 27, 0.04);
-  --shadow-popover: 0 12px 32px rgba(24, 24, 27, 0.12), 0 2px 6px rgba(24, 24, 27, 0.06);
-  --shadow-drawer: -12px 0 32px rgba(24, 24, 27, 0.09);
-
-  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "SF Pro Text", "Helvetica Neue", sans-serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
 * {
   box-sizing: border-box;
   margin: 0;
@@ -2173,4 +2125,29 @@ svg.icon-sm {
     border: none;
     padding: 0;
   }
+}
+
+/* The proposal keeps its own flex layout and print flow. */
+#proposalWorkspace:not([hidden]) { display: contents; }
+#liveWorkspace { border: none; width: 100%; height: 100%; }
+.top-strip { height: 50px; }
+@media (max-width: 1100px) {
+  .top-strip .workspace-label, .top-strip .breadcrumb-sep, .top-strip .breadcrumb-active { display: none; }
+}
+@media (max-width: 960px) {
+  .top-strip { padding-inline: 14px; }
+  .top-strip .mono-status-pill { display: none; }
+}
+@media (max-width: 760px) {
+  .sidebar:not(.collapsed) { position: absolute; inset: 50px auto 0 0; z-index: 50; box-shadow: var(--shadow-popover); }
+  .top-strip-left, .top-strip-right { gap: 6px; }
+  #btnTopApiKey { font-size: 0; width: 28px; padding: 0; gap: 0; }
+}
+@media (max-width: 425px) {
+  .top-strip { padding-inline: 9px; }
+  .top-strip .lp-tabs svg { display: none; }
+  .page-header { padding-inline: 12px; gap: 6px; }
+  .toolbar-row { flex-shrink: 0; }
+  .page-title { font-size: 17px; }
+  .page-subtitle { font-size: 11px; }
 }

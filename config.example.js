@@ -2,9 +2,9 @@
  * LivePlan AI 大模型 API Key 配置模板（可选）
  *
  * 推荐方式：直接打开在线工作台（app.html），点击右上角「配置 API Key」按钮填写；
- * API Key 仅保存在当前浏览器标签页的 sessionStorage 中，关闭标签页自动清除，绝不上传至任何第三方服务器。
+ * 提案 API Key 暂存于当前标签页的 sessionStorage。使用模型润色时，浏览器会将密钥和请求内容发送到所选接口。
  *
- * 本地开发如需预置默认接口地址，可复制本文件为 config.local.js（已加入 .gitignore，不会误提交真实 Key）。
+ * 这里仅说明字段格式。请在工作台中填写接口地址、模型和密钥，勿将真实密钥提交到 Git。
  */
 export const DEFAULT_LLM_CONFIG = {
   // 支持任意 OpenAI 兼容接口：

@@ -4,3 +4,6 @@
 .env.local
 config.local.js
 *.log
+output/playwright/
+.playwright-cli/
+output/LivePlan-AI.zip

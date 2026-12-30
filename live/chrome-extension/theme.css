@@ -1,0 +1,50 @@
+/* Extension pages must load styles from inside the bundled extension. */
+:root {
+  color-scheme: light;
+  --bg: #fff;
+  --surface: #fff;
+  --surface-soft: #faf9f6;
+  --line: #e2e1dc;
+  --text: #18181b;
+  --muted: #71717a;
+  --green: #1c6e40;
+  --green-dark: #175731;
+  --blue: #386281;
+  --amber: #9a5b13;
+  --red: #b83728;
+  --green-subtle: #eef7f1;
+  --amber-subtle: #fdf6e7;
+  --green-alpha: #1c6e401a;
+  --shadow: 0 1px 2px #18181b08;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Helvetica Neue", sans-serif;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1c1c1f;
+  --surface: #1c1c1f;
+  --surface-soft: #252528;
+  --line: #414146;
+  --text: #fafaf9;
+  --muted: #acabb4;
+  --green: #8ad7a9;
+  --green-dark: #a3e6bf;
+  --green-subtle: #19362a;
+  --amber-subtle: #382b1b;
+  --green-alpha: #8ad7a920;
+  --blue: #8ac1de;
+  --amber: #efbb78;
+  --red: #ffa199;
+}
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.lp-mark {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  background: var(--text);
+  color: var(--surface);
+  width: 26px;
+  height: 26px;
+  margin-right: 9px;
+  border-radius: 7px;
+  font: 700 11px var(--font-sans);
+}
