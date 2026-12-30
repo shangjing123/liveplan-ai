@@ -2129,6 +2129,18 @@ svg.icon-sm {
 
 /* The proposal keeps its own flex layout and print flow. */
 #proposalWorkspace:not([hidden]) { display: contents; }
+#proposalWorkspace[hidden] ~ #proposalLoading { display: none; }
+#proposalLoading {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: rgb(255 255 255 / 88%);
+  color: var(--text-secondary);
+  font-size: 15px;
+  cursor: progress;
+}
 #liveWorkspace { border: none; width: 100%; height: 100%; }
 .top-strip { height: 50px; }
 @media (max-width: 1100px) {

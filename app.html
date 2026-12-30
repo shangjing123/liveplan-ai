@@ -6,11 +6,11 @@
   <link rel="icon" href="./lp.svg" type="image/svg+xml" />
   <title>LivePlan AI · 全案提案与直播实时投流</title>
   <link rel="stylesheet" href="./workspace.css" />
-  <link rel="stylesheet" href="./styles.css?v=20261227" />
+  <link rel="stylesheet" href="./styles.css?v=20261230" />
   <script type="module" src="./workspace.js"></script>
 </head>
 <body>
-  <div id="proposalWorkspace">
+  <div id="proposalWorkspace" inert>
   <!-- 1. Visitly 风格暖石左侧边栏（默认收起，点击左上角按钮展开） -->
   <aside id="leftSidebar" class="sidebar collapsed">
     <div class="sidebar-inner">
@@ -451,6 +451,9 @@
   <div id="toast" class="toast"></div>
   </div>
   <iframe id="liveWorkspace" title="直播实时投流 · 千川实时调控台" hidden></iframe>
-  <script type="module" src="./app.js?v=20261221r"></script>
+  <div id="proposalLoading" role="status">正在加载提案工作台…</div>
+  <script type="module" src="./app.js?v=20261221r"
+          onload="document.getElementById('proposalWorkspace').inert = false; document.getElementById('proposalLoading').remove()"
+          onerror="document.getElementById('proposalLoading').textContent = '提案工作台未能加载，请检查网络后刷新页面。'"></script>
 </body>
 </html>
